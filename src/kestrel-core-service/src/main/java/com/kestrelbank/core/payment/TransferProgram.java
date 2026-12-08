@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
@@ -116,7 +117,7 @@ public class TransferProgram implements CicsProgram {
     private void updateFrom(Commarea c, long number, BigDecimal amount) {
         Optional<Account> found;
         try {
-            found = accounts.find(SortCode.VALUE, String.format("%08d", number));
+            found = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", number));
         } catch (DataAccessException e) {
             c.set("N", "COMM-SUCCESS");
             c.set("3", "COMM-FAIL-CODE");
@@ -148,7 +149,7 @@ public class TransferProgram implements CicsProgram {
         c.set("N", "COMM-SUCCESS");
         Optional<Account> found;
         try {
-            found = accounts.find(SortCode.VALUE, String.format("%08d", number));
+            found = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", number));
         } catch (DataAccessException e) {
             c.set("3", "COMM-FAIL-CODE");
             abend(task, "RUF2", "RUF2", "UAD010-TO(3) - timeout detected " + NO_RESP);
@@ -182,12 +183,12 @@ public class TransferProgram implements CicsProgram {
 
     /** WRITE-TO-PROCTRAN-DB2: TFR row on the FROM account; description 'TRANSFER' + TO sort code + account. */
     private void writeProcTran(TaskContext task, Commarea c, long from, long to, BigDecimal amount) {
-        String description = String.format("%-26s%06d%08d", "TRANSFER",
+        String description = String.format(Locale.ROOT, "%-26s%06d%08d", "TRANSFER",
                 c.getNumber("COMM-TSCODE").longValue() % 1_000_000, to % 100_000_000);
         try {
-            procTran.write(task.clock(), String.format("%06d", c.getNumber("COMM-FSCODE").longValue() % 1_000_000),
-                    String.format("%08d", from % 100_000_000),
-                    String.format("%012d", task.taskNumber() % 1_000_000_000_000L), "TFR", description, amount);
+            procTran.write(task.clock(), String.format(Locale.ROOT, "%06d", c.getNumber("COMM-FSCODE").longValue() % 1_000_000),
+                    String.format(Locale.ROOT, "%08d", from % 100_000_000),
+                    String.format(Locale.ROOT, "%012d", task.taskNumber() % 1_000_000_000_000L), "TFR", description, amount);
         } catch (DataAccessException e) {
             abend(task, "WPCD", "WPCD", "WTPD010 - Unable to WRITE to PROCTRAN DB2 datastore. Data="
                     + ".Data inconsistency, data UPDATED on ACCOUNT file" + NO_RESP);

@@ -10,6 +10,7 @@ import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.support.ProcTranWriter;
 import com.kestrelbank.core.support.SortCode;
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
@@ -52,8 +53,8 @@ public class DebitCreditProgram implements CicsProgram {
         boolean paymentInterface = c.getNumber("COMM-ORIGIN", "COMM-FACILTYPE").intValue() == PAYMENT_INTERFACE;
         // MOVE COMM-ACCNO (X(8)) TO DESIRED-ACC-NO (9(8)) TO HV-ACCOUNT-ACC-NO (X(8)).
         String accno = c.getString("COMM-ACCNO").trim();
-        String accountNumber = accno.matches("\\d{1,18}") ? String.format("%08d", Long.parseLong(accno) % 100_000_000)
-                : String.format("%-8.8s", c.getString("COMM-ACCNO"));
+        String accountNumber = accno.matches("\\d{1,18}") ? String.format(Locale.ROOT, "%08d", Long.parseLong(accno) % 100_000_000)
+                : String.format(Locale.ROOT, "%-8.8s", c.getString("COMM-ACCNO"));
 
         Optional<Account> found;
         try {
@@ -109,7 +110,7 @@ public class DebitCreditProgram implements CicsProgram {
 
     /** WRITE-TO-PROCTRAN-DB2: DEB / CRE counter rows, PDR / PCR payment rows described by COMM-ORIGIN(1:14). */
     private void writeProcTran(TaskContext task, Commarea c, BigDecimal amount, boolean paymentInterface) {
-        String origin = String.format("%-8.8s%-8.8s", c.getString("COMM-ORIGIN", "COMM-APPLID"),
+        String origin = String.format(Locale.ROOT, "%-8.8s%-8.8s", c.getString("COMM-ORIGIN", "COMM-APPLID"),
                 c.getString("COMM-ORIGIN", "COMM-USERID")).substring(0, 14);
         String type;
         String description;
@@ -121,8 +122,8 @@ public class DebitCreditProgram implements CicsProgram {
             description = paymentInterface ? origin : "COUNTER RECVED";
         }
         try {
-            procTran.write(task.clock(), SortCode.VALUE, String.format("%-8.8s", c.getString("COMM-ACCNO")),
-                    String.format("%012d", task.taskNumber() % 1_000_000_000_000L), type, description, amount);
+            procTran.write(task.clock(), SortCode.VALUE, String.format(Locale.ROOT, "%-8.8s", c.getString("COMM-ACCNO")),
+                    String.format(Locale.ROOT, "%012d", task.taskNumber() % 1_000_000_000_000L), type, description, amount);
         } catch (DataAccessException e) {
             // SYNCPOINT ROLLBACK backs out the balance update; MOVE '02' TO COMM-FAIL-CODE (PIC X) keeps '0'.
             task.rollback();
