@@ -198,6 +198,8 @@ class RestApiIntegrationTest {
                 "Account type CURRENTPLUS is not supported.");
         assertError(call(HttpMethod.POST, "/account", with(cheque, "accountType", "MORTGAGE\t")), 400,
                 "Account type MORTGAGE\t is not supported.");
+        assertError(call(HttpMethod.POST, "/account", with(cheque, "accountType", "CURRENT \n")), 400,
+                "Account type CURRENT \n is not supported.");
         assertError(call(HttpMethod.POST, "/account", with(with(cheque, "accountType", "SAVING"), "overdraft", -1)),
                 400, "Overdraft limit cannot be less than zero.");
         assertError(call(HttpMethod.POST, "/account", with(with(cheque, "accountType", "SAVING"), "interestRate",

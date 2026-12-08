@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * Liberty AccountsResource (account maintenance) on the port seam: GET = INQACC,
@@ -86,7 +87,7 @@ public class AccountApiService {
         ResponseEntity<Map<String, Object>> invalid = r.customerNumber() == null
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Customer number is null"))
                 : r.accountType() == null ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type is null"))
-                : r.accountType().replaceFirst(" +$", "").length() > 8
+                : StringUtils.trimTrailingCharacter(r.accountType(), ' ').length() > 8
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type " + r.accountType() + " is not supported."))
                 : r.overdraft() != null && r.overdraft() < 0
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Overdraft limit cannot be less than zero."))
