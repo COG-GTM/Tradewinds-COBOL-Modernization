@@ -25,7 +25,7 @@ case "$DB" in
     export KESTREL_DB_PASSWORD="${KESTREL_DB_PASSWORD:-kestrel}"
     if [[ "$KESTREL_DB_URL" == jdbc:postgresql://localhost:5434/kestrel ]]; then
       if ! docker ps --format '{{.Names}}' | grep -qx kestrel-pg; then
-        docker start kestrel-pg 2>/dev/null || docker run -d --name kestrel-pg -e POSTGRES_PASSWORD="$KESTREL_DB_PASSWORD" \
+        docker start kestrel-pg 2>/dev/null || POSTGRES_PASSWORD="$KESTREL_DB_PASSWORD" docker run -d --name kestrel-pg -e POSTGRES_PASSWORD \
           -e POSTGRES_DB=kestrel -p 127.0.0.1:5434:5432 postgres:16 >/dev/null
         until docker exec kestrel-pg pg_isready -U postgres -d kestrel >/dev/null 2>&1; do sleep 1; done
       fi
