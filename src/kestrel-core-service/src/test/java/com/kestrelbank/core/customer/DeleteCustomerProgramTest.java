@@ -88,13 +88,20 @@ class DeleteCustomerProgramTest {
         String lock = "ACCOUNT-987654-00000026";
         enqueues.acquire(lock);
         CompletableFuture<TaskOutcome> deletion = new CompletableFuture<>();
-        Thread worker = new Thread(() -> deletion.complete(delete("0000000009")));
+        Thread worker = new Thread(() -> {
+            try {
+                deletion.complete(delete("0000000009"));
+            } catch (Throwable t) {
+                deletion.completeExceptionally(t);
+            }
+        });
         try {
             worker.start();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-            while (Arrays.stream(worker.getStackTrace()).noneMatch(f -> f.getClassName()
-                    .equals(EnqueueManager.class.getName()) && f.getMethodName().equals("acquire"))) {
-                assertThat(worker.isAlive() && System.nanoTime() < deadline)
+            while (worker.getState() != Thread.State.WAITING || Arrays.stream(worker.getStackTrace())
+                    .noneMatch(f -> f.getClassName().equals(EnqueueManager.class.getName())
+                            && f.getMethodName().equals("acquire"))) {
+                assertThat(!deletion.isDone() && System.nanoTime() < deadline)
                         .as("DELCUS must block on the account ENQ").isTrue();
                 Thread.sleep(10);
             }
