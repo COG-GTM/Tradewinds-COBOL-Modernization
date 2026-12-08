@@ -145,6 +145,8 @@ def run_case(case, db=None):
             raw = ci.get('commarea', '').encode('latin-1')
             with open(os.path.join(work, 'mapin'), 'w') as f:
                 for k, v in ci.get('map_fields', {}).items():
+                    if '\n' in '%s%s' % (k, v) or '=' in k:
+                        raise ValueError('map field %r must not contain a newline or "=" in its name' % k)
                     f.write('%s=%s\n' % (k, v))
         with open(os.path.join(work, 'in'), 'wb') as f:
             f.write(raw)
@@ -202,7 +204,7 @@ def diff(a, b, path=''):
     elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
             out += diff(x, y, '%s[%d]' % (path, i))
-    elif a != b:
+    elif a != b or isinstance(a, bool) != isinstance(b, bool):
         out.append('%s: expected=%r actual=%r' % (path, a, b))
     return out
 
