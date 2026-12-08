@@ -109,6 +109,7 @@ class DeleteCustomerProgramTest {
                     + "WHERE ACCOUNT_SORTCODE = '987654' AND ACCOUNT_NUMBER = '00000026'");
         } finally {
             enqueues.release(lock);
+            worker.join(TimeUnit.SECONDS.toMillis(10));
         }
 
         assertThat(deletion.get(10, TimeUnit.SECONDS).result().commarea().getString("COMM-DEL-SUCCESS"))
