@@ -147,7 +147,7 @@ def run_case(case, db=None):
             raw = bytes(cobcopy.encode(layout, ci))
         else:
             raw = ci.get('commarea', '').encode('latin-1')
-            with open(os.path.join(work, 'mapin'), 'w') as f:
+            with open(os.path.join(work, 'mapin'), 'w', encoding='latin-1') as f:
                 for k, v in ci.get('map_fields', {}).items():
                     f.write('%s=%s\n' % (k, v))
         with open(os.path.join(work, 'in'), 'wb') as f:
