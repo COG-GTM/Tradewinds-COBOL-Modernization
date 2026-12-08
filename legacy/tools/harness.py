@@ -126,6 +126,10 @@ def run_case(case, db=None):
         if not k.startswith('CBSA_'):
             raise ValueError('case env may only set CBSA_* variables, not %s' % k)
         env[k] = str(v)
+    for k, v in case.get('commarea_in', {}).get('map_fields', {}).items():
+        # CBSACICS reads CBSA_MAPIN with fgets(line[600]): one NAME=value per line
+        if '\n' in '%s%s' % (k, v) or '=' in k or len(('%s=%s\n' % (k, v)).encode('latin-1')) >= 600:
+            raise ValueError('map field %r: no newline or "=" in the name, line under 600 bytes' % k)
     work = tempfile.mkdtemp(prefix='cbsa-')
     try:
         dbp = db or os.path.join(work, 'cbsa.db')
@@ -145,8 +149,6 @@ def run_case(case, db=None):
             raw = ci.get('commarea', '').encode('latin-1')
             with open(os.path.join(work, 'mapin'), 'w') as f:
                 for k, v in ci.get('map_fields', {}).items():
-                    if '\n' in '%s%s' % (k, v) or '=' in k:
-                        raise ValueError('map field %r must not contain a newline or "=" in its name' % k)
                     f.write('%s=%s\n' % (k, v))
         with open(os.path.join(work, 'in'), 'wb') as f:
             f.write(raw)
