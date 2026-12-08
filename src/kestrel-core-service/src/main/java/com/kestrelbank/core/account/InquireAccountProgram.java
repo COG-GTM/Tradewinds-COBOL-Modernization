@@ -9,6 +9,7 @@ import com.kestrelbank.core.data.Account;
 import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.support.SortCode;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -48,7 +49,7 @@ public class InquireAccountProgram implements CicsProgram {
             }
             account = accounts.find(SortCode.VALUE, last.get(0).stripTrailing());
         } else {
-            account = accounts.find(SortCode.VALUE, String.format("%08d", accountNumber));
+            account = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", accountNumber));
         }
         if (account.isEmpty() || account.get().type() == null || account.get().type().isBlank()) {
             commarea.set("N", "INQACC-SUCCESS");

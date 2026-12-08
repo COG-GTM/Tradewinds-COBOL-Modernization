@@ -10,6 +10,7 @@ import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.support.ProcTranWriter;
 import com.kestrelbank.core.support.SortCode;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
@@ -42,7 +43,7 @@ public class DeleteAccountProgram implements CicsProgram {
     public ProgramResult execute(ProgramRequest request) {
         Commarea commarea = request.commarea();
         Optional<Account> found = accounts.find(SortCode.VALUE,
-                String.format("%08d", commarea.getNumber("DELACC-ACCNO").longValue()));
+                String.format(Locale.ROOT, "%08d", commarea.getNumber("DELACC-ACCNO").longValue()));
         if (found.isEmpty()) {
             commarea.set("N", "DELACC-DEL-SUCCESS").set("1", "DELACC-DEL-FAIL-CD");
             return new ProgramResult(commarea, null);
@@ -60,11 +61,12 @@ public class DeleteAccountProgram implements CicsProgram {
             commarea.set("", "DELACC-SUCCESS").set("N", "DELACC-DEL-SUCCESS").set("3", "DELACC-DEL-FAIL-CD");
             return new ProgramResult(commarea, null);
         }
-        String description = a.customerNumber() + String.format("%-8.8s", a.type())
+        String description = a.customerNumber() + String.format(Locale.ROOT, "%-8.8s", a.type())
                 + a.lastStatement().format(DDMMYYYY) + a.nextStatement().format(DDMMYYYY) + "DELETE";
         try {
             procTran.write(request.task().clock(), a.sortcode(), a.number(),
-                    String.format("%012d", request.task().taskNumber()), "ODA", description, a.actualBalance());
+                    String.format(Locale.ROOT, "%012d", request.task().taskNumber()), "ODA", description,
+                    a.actualBalance());
         } catch (DataAccessException e) {
             throw new CicsAbend("HWPT", request.task().currentProgram());
         }

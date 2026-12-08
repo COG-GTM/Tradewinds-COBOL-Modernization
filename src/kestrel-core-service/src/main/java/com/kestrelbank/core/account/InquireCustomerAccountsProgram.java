@@ -10,13 +10,16 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
 /**
  * INQACCCU: the accounts of one customer (copybook INQACCCU). Customer 0 and 9999999999 are "not
  * found" without a LINK; otherwise INQCUST must find the customer (fail code 1). ACC-CURSOR returns
  * the customer's accounts in account-number order, at most 20 ({@code ACCOUNT-DETAILS OCCURS 1 TO 20}).
+ * A failed account query rolls back the unit of work and returns fail code 2.
  */
 @Component
 public class InquireCustomerAccountsProgram implements CicsProgram {
@@ -50,8 +53,16 @@ public class InquireCustomerAccountsProgram implements CicsProgram {
             return new ProgramResult(commarea, null);
         }
         List<Map<String, Object>> details = new ArrayList<>();
-        accounts.findByCustomer(SortCode.VALUE, String.format("%010d", number)).stream().limit(MAX_ACCOUNTS)
-                .forEach(a -> details.add(AccountFields.put(new LinkedHashMap<>(), "COMM-", a, false)));
+        try {
+            accounts.findByCustomer(SortCode.VALUE, String.format(Locale.ROOT, "%010d", number)).stream()
+                    .limit(MAX_ACCOUNTS)
+                    .forEach(a -> details.add(AccountFields.put(new LinkedHashMap<>(), "COMM-", a, false)));
+        } catch (DataAccessException e) {
+            request.task().rollback();
+            commarea.set("N", "CUSTOMER-FOUND").set("2", "COMM-FAIL-CODE").set(0L, "NUMBER-OF-ACCOUNTS")
+                    .set(new ArrayList<>(), "ACCOUNT-DETAILS");
+            return new ProgramResult(commarea, null);
+        }
         commarea.set("Y", "CUSTOMER-FOUND").set((long) details.size(), "NUMBER-OF-ACCOUNTS")
                 .set(details, "ACCOUNT-DETAILS").set("Y", "COMM-SUCCESS");
         return new ProgramResult(commarea, null);

@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -85,10 +86,10 @@ public class CreateAccountProgram implements CicsProgram {
         } catch (IllegalStateException e) {
             throw new CicsAbend("HNCS", task.currentProgram());
         }
-        String accountNumber = String.format("%08d", next % 100_000_000L);
+        String accountNumber = String.format(Locale.ROOT, "%08d", next % 100_000_000L);
         LocalDate today = task.clock().today();
-        Account account = new Account("ACCT", String.format("%010d", customerNumber.longValue()), SortCode.VALUE,
-                accountNumber, type, commarea.getNumber("COMM-INT-RT"), today,
+        Account account = new Account("ACCT", String.format(Locale.ROOT, "%010d", customerNumber.longValue()),
+                SortCode.VALUE, accountNumber, type, commarea.getNumber("COMM-INT-RT"), today,
                 commarea.getNumber("COMM-OVERDR-LIM").intValue(), today, today.plusDays(30),
                 commarea.getNumber("COMM-AVAIL-BAL"), commarea.getNumber("COMM-ACT-BAL"));
         try {
@@ -97,11 +98,11 @@ public class CreateAccountProgram implements CicsProgram {
             task.deq(ENQ_RESOURCE);
             return new ProgramResult(commarea.set("N", "COMM-SUCCESS").set("7", "COMM-FAIL-CODE"), null);
         }
-        String description = account.customerNumber() + String.format("%-8.8s", type)
+        String description = account.customerNumber() + String.format(Locale.ROOT, "%-8.8s", type)
                 + today.format(DDMMYYYY) + account.nextStatement().format(DDMMYYYY);
         try {
-            procTran.write(task.clock(), SortCode.VALUE, accountNumber, String.format("%012d", task.taskNumber()),
-                    "OCA", description, BigDecimal.ZERO);
+            procTran.write(task.clock(), SortCode.VALUE, accountNumber,
+                    String.format(Locale.ROOT, "%012d", task.taskNumber()), "OCA", description, BigDecimal.ZERO);
         } catch (DataAccessException e) {
             task.deq(ENQ_RESOURCE);
             throw new CicsAbend("HWPT", task.currentProgram());

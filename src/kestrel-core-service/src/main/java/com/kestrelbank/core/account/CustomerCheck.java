@@ -6,6 +6,7 @@ import com.kestrelbank.core.cics.TaskContext;
 import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.support.SortCode;
 import java.math.BigDecimal;
+import java.util.Locale;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
@@ -40,6 +41,6 @@ class CustomerCheck {
         if (number == 0L || number == 9_999_999_999L) {
             return customers.lastAtOrBelow(SortCode.VALUE, "9999999999").isPresent();
         }
-        return customers.find(SortCode.VALUE, String.format("%010d", number)).isPresent();
+        return customers.find(SortCode.VALUE, String.format(Locale.ROOT, "%010d", number)).isPresent();
     }
 }

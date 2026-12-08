@@ -6,6 +6,7 @@ import com.kestrelbank.core.cics.CicsTaskRunner.TaskOutcome;
 import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.cics.ProgramResult;
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +51,20 @@ class InquireAccountProgramTest extends AccountProgramTestSupport {
                 .result().commarea().asMap();
 
         assertThat(out).isEqualTo(Map.of("INQACC-ACCNO", 3L, "INQACC-SUCCESS", "N"));
+    }
+
+    @Test
+    void inquireAccountLooksUpAccountsWithAsciiDigitsInAnyLocale() {
+        Locale original = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+        try {
+            Map<String, Object> out = runner.run("INQACC", new Commarea().set(3L, "INQACC-ACCNO"))
+                    .result().commarea().asMap();
+
+            assertThat(out).containsEntry("INQACC-SUCCESS", "Y").containsEntry("INQACC-ACCNO", 3L);
+        } finally {
+            Locale.setDefault(original);
+        }
     }
 
     @Test

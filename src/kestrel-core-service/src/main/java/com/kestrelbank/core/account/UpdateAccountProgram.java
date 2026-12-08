@@ -7,23 +7,28 @@ import com.kestrelbank.core.cics.ProgramResult;
 import com.kestrelbank.core.data.Account;
 import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.support.SortCode;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
  * UPDACC: update an account's type, interest rate and overdraft limit (copybook UPDACC). COMM-SCODE is
  * always overwritten with the installation sort code. A blank type (or one starting with a space) is
- * rejected, any other type is written unvalidated; balances in the COMMAREA are ignored and the
- * response carries the stored row.
+ * rejected, any other type is written unvalidated. Only ACCOUNT_TYPE, ACCOUNT_INTEREST_RATE and
+ * ACCOUNT_OVERDRAFT_LIMIT are updated (a zero-row or failed UPDATE sets success N); balances in the
+ * COMMAREA are ignored and the response carries the stored row.
  */
 @Component
 public class UpdateAccountProgram implements CicsProgram {
 
     private final AccountRepository accounts;
+    private final JdbcTemplate jdbc;
 
-    public UpdateAccountProgram(AccountRepository accounts) {
+    public UpdateAccountProgram(AccountRepository accounts, JdbcTemplate jdbc) {
         this.accounts = accounts;
+        this.jdbc = jdbc;
     }
 
     @Override
@@ -36,7 +41,7 @@ public class UpdateAccountProgram implements CicsProgram {
         Commarea commarea = request.commarea();
         commarea.set(SortCode.VALUE, "COMM-SCODE");
         Optional<Account> found = accounts.find(SortCode.VALUE,
-                String.format("%08d", commarea.getNumber("COMM-ACCNO").longValue()));
+                String.format(Locale.ROOT, "%08d", commarea.getNumber("COMM-ACCNO").longValue()));
         String type = commarea.getString("COMM-ACC-TYPE");
         if (found.isEmpty() || type.isBlank() || type.charAt(0) == ' ') {
             commarea.set("N", "COMM-SUCCESS");
@@ -46,9 +51,15 @@ public class UpdateAccountProgram implements CicsProgram {
         Account updated = new Account(a.eyecatcher(), a.customerNumber(), a.sortcode(), a.number(), type,
                 commarea.getNumber("COMM-INT-RATE"), a.opened(), commarea.getNumber("COMM-OVERDRAFT").intValue(),
                 a.lastStatement(), a.nextStatement(), a.availableBalance(), a.actualBalance());
+        int rows;
         try {
-            accounts.update(updated);
+            rows = jdbc.update("UPDATE ACCOUNT SET ACCOUNT_TYPE = ?, ACCOUNT_INTEREST_RATE = ?, "
+                    + "ACCOUNT_OVERDRAFT_LIMIT = ? WHERE ACCOUNT_SORTCODE = ? AND ACCOUNT_NUMBER = ?",
+                    updated.type(), updated.interestRate(), updated.overdraftLimit(), a.sortcode(), a.number());
         } catch (DataAccessException e) {
+            rows = 0;
+        }
+        if (rows != 1) {
             commarea.set("N", "COMM-SUCCESS");
             return new ProgramResult(commarea, null);
         }
