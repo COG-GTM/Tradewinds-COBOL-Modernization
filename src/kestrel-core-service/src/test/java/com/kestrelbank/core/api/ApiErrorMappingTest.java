@@ -99,5 +99,9 @@ class ApiErrorMappingTest {
                 .content("{\"sortCode\":\"987654\",\"accountType\":\"SAVING\",\"interestRate\":-1}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorMessage").value("Interest rate cannot be greater than 9999.99%."));
+        mvc.perform(put("/account/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"sortCode\":\"987654\",\"accountType\":\"SAVING\",\"interestRate\":1.234}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage")
+                        .value("Interest rate cannot have more than 2 decimal places. 1.234"));
     }
 }

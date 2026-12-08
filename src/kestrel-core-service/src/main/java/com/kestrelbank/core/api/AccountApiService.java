@@ -124,6 +124,10 @@ public class AccountApiService {
                 || r.interestRate().compareTo(new BigDecimal("9999.99")) > 0)) {
             return ResponseEntity.status(400).body(Map.of(ERROR, "Interest rate cannot be greater than 9999.99%."));
         }
+        if (r.interestRate() != null && r.interestRate().scale() > 2) {
+            return ResponseEntity.status(400).body(Map.of(ERROR,
+                    "Interest rate cannot have more than 2 decimal places. " + r.interestRate().toPlainString()));
+        }
         Commarea c = programs.commarea("UPDACC");
         c.set("ACCT", "COMM-EYE");
         c.set(SortCode.VALUE, "COMM-SCODE");
