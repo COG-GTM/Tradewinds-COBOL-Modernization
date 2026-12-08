@@ -32,9 +32,9 @@
       "actualBalance": 81255.02,
       "interestRate": 1.0,
       "overdraft": 0,
-      "lastStatementDate": "2021-01-07",
-      "nextStatementDate": "2021-01-08",
-      "dateOpened": "1979-03-07"
+      "lastStatementDate": "2021-07-01",
+      "nextStatementDate": "2021-08-01",
+      "dateOpened": "1979-07-03"
     },
     "program_commarea": {
       "COMM-EYE": "ACCT",

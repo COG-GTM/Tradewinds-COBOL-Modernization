@@ -35,9 +35,9 @@
       "actualBalance": -125000.0,
       "interestRate": 3.5,
       "overdraft": 0,
-      "lastStatementDate": "2026-15-01",
-      "nextStatementDate": "2026-14-02",
-      "dateOpened": "2026-15-01"
+      "lastStatementDate": "2026-01-15",
+      "nextStatementDate": "2026-02-14",
+      "dateOpened": "2026-01-15"
     },
     "program_commarea": {
       "COMM-EYECATCHER": "ACCT",

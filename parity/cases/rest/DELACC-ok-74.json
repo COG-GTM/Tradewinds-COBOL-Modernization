@@ -27,9 +27,9 @@
       "actualBalance": -150000.0,
       "interestRate": 3.25,
       "overdraft": 0,
-      "lastStatementDate": "2026-10-01",
-      "nextStatementDate": "2026-09-02",
-      "dateOpened": "2026-10-01"
+      "lastStatementDate": "2026-01-10",
+      "nextStatementDate": "2026-02-09",
+      "dateOpened": "2026-01-10"
     },
     "program_commarea": {
       "DELACC-EYE": "ACCT",

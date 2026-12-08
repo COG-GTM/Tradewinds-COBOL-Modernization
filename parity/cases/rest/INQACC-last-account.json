@@ -27,9 +27,9 @@
       "actualBalance": 0.0,
       "interestRate": 0.0,
       "overdraft": 500,
-      "lastStatementDate": "2026-10-01",
-      "nextStatementDate": "2026-09-02",
-      "dateOpened": "2026-10-01"
+      "lastStatementDate": "2026-01-10",
+      "nextStatementDate": "2026-02-09",
+      "dateOpened": "2026-01-10"
     },
     "program_commarea": {
       "INQACC-EYE": "ACCT",

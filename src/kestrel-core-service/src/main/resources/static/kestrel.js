@@ -74,7 +74,12 @@
     try {
       const id = digits(number, 10, 'Customer number');
       const customer = await api('GET', '/customer/' + Number(id));
-      const accounts = await api('GET', '/account/retrieveByCustomerNumber/' + Number(customer.id));
+      let accounts = { accounts: [] };
+      try {
+        accounts = await api('GET', '/account/retrieveByCustomerNumber/' + Number(customer.id));
+      } catch (e) {
+        showError('customer-error', e);
+      }
       fillDetails($('customer-details'), [
         ['Customer number', customer.id], ['Name', customer.customerName], ['Address', customer.customerAddress],
         ['Date of birth', customer.dateOfBirth], ['Credit score', customer.customerCreditScore],

@@ -31,9 +31,9 @@
           "actualBalance": 623375.58,
           "interestRate": 2.1,
           "overdraft": 0,
-          "lastStatementDate": "2021-01-07",
-          "nextStatementDate": "2021-01-08",
-          "dateOpened": "1967-21-10"
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
         },
         {
           "sortCode": "987654",
@@ -44,9 +44,9 @@
           "actualBalance": 329286.06,
           "interestRate": 1.75,
           "overdraft": 0,
-          "lastStatementDate": "2021-01-07",
-          "nextStatementDate": "2021-01-08",
-          "dateOpened": "1967-21-10"
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
         },
         {
           "sortCode": "987654",
@@ -57,9 +57,9 @@
           "actualBalance": 510249.31,
           "interestRate": 0.0,
           "overdraft": 100,
-          "lastStatementDate": "2021-01-07",
-          "nextStatementDate": "2021-01-08",
-          "dateOpened": "1967-21-10"
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
         },
         {
           "sortCode": "987654",
@@ -70,9 +70,9 @@
           "actualBalance": -593243.54,
           "interestRate": 17.9,
           "overdraft": 0,
-          "lastStatementDate": "2021-01-07",
-          "nextStatementDate": "2021-01-08",
-          "dateOpened": "1967-21-10"
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
         }
       ]
     },

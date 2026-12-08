@@ -57,7 +57,7 @@ def num(v):
 
 def iso(ddmmyyyy):
     v = int(num(ddmmyyyy))
-    return '%04d-%02d-%02d' % (v % 10000, v // 1000000, v // 10000 % 100)
+    return '%04d-%02d-%02d' % (v % 10000, v // 10000 % 100, v // 1000000)
 
 
 def iso_from_cobol(ddmmyyyy):
