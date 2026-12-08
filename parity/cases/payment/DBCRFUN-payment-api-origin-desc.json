@@ -1,0 +1,92 @@
+{
+  "program": "DBCRFUN",
+  "flow": "credit",
+  "case": "payment-api-origin-desc",
+  "description": "Payment-interface credit: PROCTRAN description is the first 14 bytes of COMM-ORIGIN",
+  "runtime": "gnucobol-stub",
+  "mode": "link",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "COMM-ACCNO": "00000009",
+    "COMM-AMT": 1.01,
+    "COMM-SORTC": 987654,
+    "COMM-ORIGIN": {
+      "COMM-FACILTYPE": 496,
+      "COMM-APPLID": "KESTPAY1",
+      "COMM-USERID": "PAYUSER9"
+    }
+  },
+  "commarea_out": {
+    "COMM-ACCNO": "00000009",
+    "COMM-AMT": 1.01,
+    "COMM-SORTC": 987654,
+    "COMM-AV-BAL": 932841.51,
+    "COMM-ACT-BAL": 932841.51,
+    "COMM-ORIGIN": {
+      "COMM-APPLID": "KESTPAY1",
+      "COMM-USERID": "PAYUSER9",
+      "COMM-FACILITY-NAME": "",
+      "COMM-NETWRK-ID": "",
+      "COMM-FACILTYPE": 496
+    },
+    "COMM-SUCCESS": "Y",
+    "COMM-FAIL-CODE": "0"
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [
+        {
+          "key": {
+            "ACCOUNT_SORTCODE": "987654",
+            "ACCOUNT_NUMBER": "00000009"
+          },
+          "changes": {
+            "ACCOUNT_AVAILABLE_BALANCE": [
+              932840.5,
+              932841.51
+            ],
+            "ACCOUNT_ACTUAL_BALANCE": [
+              932840.5,
+              932841.51
+            ]
+          }
+        }
+      ],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [
+        {
+          "PROCTRAN_EYECATCHER": "PRTR",
+          "PROCTRAN_SORTCODE": "987654",
+          "PROCTRAN_NUMBER": "00000009",
+          "PROCTRAN_DATE": "2026-01-15",
+          "PROCTRAN_TIME": "103000",
+          "PROCTRAN_REF": "000000000100",
+          "PROCTRAN_TYPE": "PCR",
+          "PROCTRAN_DESC": "KESTPAY1PAYUSE",
+          "PROCTRAN_AMOUNT": 1.01
+        }
+      ],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}
