@@ -18,6 +18,7 @@
   <description>Java 21 / Spring Boot port of Kestrel Bank's COBOL CICS core banking programs</description>
 
   <properties>
+    <tomcat.version>10.1.49</tomcat.version>
     <java.version>21</java.version>
     <kestrel.test.profile>h2</kestrel.test.profile>
   </properties>
