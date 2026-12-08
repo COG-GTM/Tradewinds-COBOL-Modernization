@@ -165,11 +165,11 @@
         body.appendChild(row);
       });
       $('transfer-result').hidden = false;
+      return;
     } catch (e) {
       showError('transfer-error', e);
-    } finally {
-      submit.disabled = false;
     }
+    submit.disabled = false;
   }
 
   async function post(form) {
@@ -186,16 +186,17 @@
       setAmount('payments-available', r.availableBalance);
       setAmount('payments-actual', r.actualBalance);
       $('payments-result').hidden = false;
+      return;
     } catch (e) {
       showError('payments-error', e);
-    } finally {
-      submit.disabled = false;
     }
+    submit.disabled = false;
   }
 
   function route() {
     const [, name, arg] = (location.hash || '#/customer').split('/');
     const view = views.includes(name) ? name : 'customer';
+    document.querySelectorAll('#transfer-form button, #payments-form button').forEach((b) => { b.disabled = false; });
     views.forEach((v) => {
       $('view-' + v).hidden = v !== view;
       const link = document.querySelector('[data-nav="' + v + '"]');
@@ -218,6 +219,9 @@
   });
   $('transfer-form').addEventListener('submit', (e) => { e.preventDefault(); transfer(e.target); });
   $('payments-form').addEventListener('submit', (e) => { e.preventDefault(); post(e.target); });
+  ['transfer-form', 'payments-form'].forEach((id) => $(id).addEventListener('input', () => {
+    $(id).querySelector('button[type="submit"]').disabled = false;
+  }));
   window.addEventListener('hashchange', route);
   api('GET', '/sortCode').then((s) => { $('sort-code').textContent = s.sortCode; }).catch(() => {});
   route();

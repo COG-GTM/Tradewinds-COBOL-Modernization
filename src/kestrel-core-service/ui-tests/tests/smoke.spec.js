@@ -27,7 +27,7 @@ test('customer lookup -> account view -> transfer -> insufficient funds', async 
   await expect(transfer.getByLabel('From account')).toHaveValue('00000007');
   await transfer.getByLabel('To account').fill('00000006');
   await transfer.getByLabel('Amount (£)').fill('250.00');
-  await transfer.getByRole('button', { name: 'Transfer' }).click();
+  await transfer.getByRole('button', { name: 'Transfer' }).dblclick();
   const balances = page.locator('#transfer-balances');
   await expect(balances.locator('tr').nth(0)).toContainText('00000007 (from)');
   await expect(balances.locator('tr').nth(0)).toContainText('£311,490.02');
