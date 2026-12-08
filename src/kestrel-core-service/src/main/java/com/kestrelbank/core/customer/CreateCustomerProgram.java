@@ -138,7 +138,7 @@ public class CreateCustomerProgram implements CicsProgram {
         }
         c.set((int) (total / retrieved), "COMM-CREDIT-SCORE");
         // COMPUTE WS-REVIEW-DATE-ADD = ((21 - 1) * FUNCTION RANDOM(EIBTASKN)) + 1.
-        long add = (long) (20 * task.random().random(task.taskNumber())) + 1;
+        long add = task.random().random(task.taskNumber()).multiply(BigDecimal.valueOf(20)).longValue() + 1;
         c.set(CustomerRules.ddmmyyyy(origDate.plusDays(add)), "COMM-CS-REVIEW-DATE");
         return null;
     }

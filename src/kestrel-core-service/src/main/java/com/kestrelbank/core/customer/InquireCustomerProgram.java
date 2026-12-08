@@ -9,6 +9,7 @@ import com.kestrelbank.core.cics.TaskContext;
 import com.kestrelbank.core.data.Customer;
 import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.support.SortCode;
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -55,12 +56,12 @@ public class InquireCustomerProgram implements CicsProgram {
         // COMPUTE RANDOM-CUSTOMER = ((NCS-CUST-NO-VALUE - 1) * FUNCTION RANDOM(EIBTASKN)) + 1. With
         // NCS-CUST-NO-VALUE PIC 9(16) COMP the legacy runtime (-std=ibm) keeps no decimal places in the
         // intermediate product, so the RANDOM fraction is truncated away before the multiply.
-        double random = requested == RANDOM_CUSTOMER ? task.random().random(task.taskNumber()) : 0;
+        BigDecimal random = requested == RANDOM_CUSTOMER ? task.random().random(task.taskNumber()) : BigDecimal.ZERO;
         int retry = 0;
         boolean lastRetried = false;
         while (true) {
             if (requested == RANDOM_CUSTOMER) {
-                required = (highest - 1) * (long) random + 1;
+                required = (highest - 1) * random.longValue() + 1;
             }
             Optional<Customer> found = customers.find(SortCode.VALUE, String.format(Locale.ROOT, "%010d", required));
             if (found.isPresent()) {
