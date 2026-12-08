@@ -52,8 +52,8 @@ public class DebitCreditProgram implements CicsProgram {
         BigDecimal amount = PackedMoney.of(c.getNumber("COMM-AMT"));
         boolean paymentInterface = c.getNumber("COMM-ORIGIN", "COMM-FACILTYPE").intValue() == PAYMENT_INTERFACE;
         // MOVE COMM-ACCNO (X(8)) TO DESIRED-ACC-NO (9(8)) TO HV-ACCOUNT-ACC-NO (X(8)).
-        String accno = c.getString("COMM-ACCNO").trim();
-        String accountNumber = accno.matches("\\d{1,18}") ? String.format(Locale.ROOT, "%08d", Long.parseLong(accno) % 100_000_000)
+        String accno = String.format(Locale.ROOT, "%-8.8s", c.getString("COMM-ACCNO")).trim();
+        String accountNumber = accno.matches("\\d{1,8}") ? String.format(Locale.ROOT, "%08d", Long.parseLong(accno))
                 : String.format(Locale.ROOT, "%-8.8s", c.getString("COMM-ACCNO"));
 
         Optional<Account> found;

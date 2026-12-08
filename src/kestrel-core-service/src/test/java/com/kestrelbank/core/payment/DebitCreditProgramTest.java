@@ -207,4 +207,16 @@ class DebitCreditProgramTest extends PaymentTestSupport {
         assertThat(account(1).availableBalance()).isEqualByComparingTo("623415.58");
         assertThat(newProcTranRows()).hasSize(40);
     }
+
+    @Test
+    void accountNumberIsTheFirst8BytesOfCommAccnoForLookupAndProcTran() {
+        Map<String, Object> in = pay(1, "1.00", TELLER);
+        in.put("COMM-ACCNO", "0000000199");
+
+        Commarea c = dbcr(in);
+
+        assertThat(c.getString("COMM-SUCCESS")).isEqualTo("Y");
+        assertThat(account(1).availableBalance()).isEqualByComparingTo("623376.58");
+        assertThat(newProcTranRows().get(0).number()).isEqualTo("00000001");
+    }
 }
