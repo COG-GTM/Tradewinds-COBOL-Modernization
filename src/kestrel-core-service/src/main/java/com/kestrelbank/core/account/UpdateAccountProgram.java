@@ -40,8 +40,13 @@ public class UpdateAccountProgram implements CicsProgram {
     public ProgramResult execute(ProgramRequest request) {
         Commarea commarea = request.commarea();
         commarea.set(SortCode.VALUE, "COMM-SCODE");
-        Optional<Account> found = accounts.find(SortCode.VALUE,
-                String.format(Locale.ROOT, "%08d", commarea.getNumber("COMM-ACCNO").longValue()));
+        Optional<Account> found;
+        try {
+            found = accounts.find(SortCode.VALUE,
+                    String.format(Locale.ROOT, "%08d", commarea.getNumber("COMM-ACCNO").longValue()));
+        } catch (DataAccessException e) {
+            found = Optional.empty();
+        }
         String type = commarea.getString("COMM-ACC-TYPE");
         if (found.isEmpty() || type.isBlank() || type.charAt(0) == ' ') {
             commarea.set("N", "COMM-SUCCESS");
