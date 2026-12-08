@@ -2,7 +2,7 @@
 
 A 3270-style green-screen web console that drives Kestrel Bank's **unmodified legacy COBOL
 programs** through the GnuCOBOL harness in [`legacy/`](../legacy). Nothing is simulated: every
-button press compiles-if-needed and executes the real program (`harness.run_case`, the harness's
+button press executes the real compiled program (`run.sh` rebuilds `legacy/` at startup if sources changed; restart after editing COBOL) (`harness.run_case`, the harness's
 single-case entry point) against a persistent SQLite database seeded from the canonical
 [`baseline/seed/seed.sql`](../baseline/seed/seed.sql) — the same seed the Java 21 service uses,
 so both consoles show the same numbers side by side.
@@ -52,6 +52,7 @@ Sort code **987654**. All values below are from the canonical seed at the pinned
 | 3. Transfer | from **00000007** to **00000006**, amount **250.00** | `XFRFUN` success `Y`; 00000007: 311,740.02 → **311,490.02**; 00000006: 81,255.02 → **81,505.02**; one PROCTRAN row inserted |
 | 4. (optional) Credit | account **00000005**, amount **100.00**, teller | `DBCRFUN` success `Y`; balance 211,072.75 → **211,172.75** |
 | 5. (optional) Refusal | account **00000008** (LOAN), amount 100.00, payment origin | `DBCRFUN` success `N`, fail code **4** (payments not allowed on LOAN/MORTGAGE) |
+| (optional) Random customer | customer **0000000000** | `INQCUST` random-customer selector (`FUNCTION RANDOM`, seed 42 → customer 0000000001); `INQACCCU` lists that customer's accounts |
 
 Press **PF5 Reset seed** before each recording so the numbers above are reproduced exactly.
 

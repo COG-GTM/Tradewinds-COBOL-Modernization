@@ -8,10 +8,12 @@ against one SQLite database seeded from baseline/seed/seed.sql.
   python3 legacy-console/server.py [--port 8090] [--db legacy-console/data/kestrel-legacy.db]
 """
 import argparse
+import ipaddress
 import json
 import os
 import re
 import sys
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -160,7 +162,8 @@ def dbcr(body):
 
 
 def reset(_body):
-    part = '%s.%d.tmp' % (DB, os.getpid())
+    fd, part = tempfile.mkstemp(dir=os.path.dirname(DB), suffix='.tmp')
+    os.close(fd)
     harness.fresh_db(part)
     os.replace(part, DB)
     return []
@@ -189,12 +192,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')
         self.end_headers()
         self.wfile.write(data)
 
     def _host_allowed(self):
         host = (self.headers.get('Host') or '').rsplit(':', 1)[0].strip('[]').lower()
-        return self.server.server_address[0] not in ('127.0.0.1', '::1') or host in ('localhost', '127.0.0.1', '::1')
+        return not ipaddress.ip_address(self.server.server_address[0]).is_loopback or host in ('localhost', '127.0.0.1', '::1')
 
     def do_GET(self):
         path = self.path.split('?')[0]
