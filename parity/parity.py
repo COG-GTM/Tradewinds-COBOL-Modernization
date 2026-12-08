@@ -38,6 +38,14 @@ COMPARED = ('commarea_out', 'abend', 'db_delta', 'trace')
 LEGACY_MODES = ('link', 'term')
 STATUSES = ('MATCH', 'DIFF', 'NOT_PORTED', 'ERROR')
 DB_LABEL = {'h2': 'H2', 'postgres': 'PostgreSQL'}
+PARITY_SCHEMA = {'h2': 'KESTREL_PARITY', 'postgres': 'kestrel_parity'}  # each database's unquoted case
+PARITY_URL = {
+    'h2': lambda: 'jdbc:h2:mem:kestrel_parity;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS %s\\;SET SCHEMA %s'
+                  % (PARITY_SCHEMA['h2'], PARITY_SCHEMA['h2']),
+    'postgres': lambda: '%s%scurrentSchema=%s' % (
+        os.environ.get('KESTREL_PARITY_PG_URL', 'jdbc:postgresql://localhost:5434/kestrel'),
+        '&' if '?' in os.environ.get('KESTREL_PARITY_PG_URL', '') else '?', PARITY_SCHEMA['postgres']),
+}
 
 
 def load_cases(program):
@@ -64,6 +72,8 @@ def legacy_result(t):
     drift = []
     for k in harness.COMPARED:
         drift += harness.diff(t.get(k), act.get(k), k)
+    if act.get('runtime_stderr'):
+        return None, 'legacy run failed: ' + act['runtime_stderr'][-500:]
     if drift:
         return None, 'legacy replay no longer matches the recorded transcript: ' + '; '.join(drift[:5])
     return {k: act.get(k) for k in COMPARED}, None
@@ -121,7 +131,7 @@ def java_case(t):
         ci = cobcopy.decode(layout, bytes(cobcopy.encode(layout, ci)))
     env = dict(harness.DEFAULT_ENV)
     env.update(t.get('env', {}))
-    return {'id': t['id'], 'program': t['program'], 'mode': mode, 'env': env,
+    return {'id': t['id'], 'program': t['program'], 'mode': mode, 'transid': t.get('transid', 'CBSA'), 'env': env,
             'setup_sql': portable_setup(t.get('setup_sql', [])), 'commarea_in': ci}
 
 
@@ -135,7 +145,10 @@ def run_java(db, cases):
     try:
         cin, cout = os.path.join(work, 'cases.json'), os.path.join(work, 'out.json')
         json.dump(cases, open(cin, 'w'))
-        p = subprocess.run([java, '-jar', jars[0], '--spring.profiles.active=' + db,
+        # Never the service's own database (KESTREL_DB_URL): parity cleans its schema.
+        url = PARITY_URL[db]()
+        p = subprocess.run([java, '-jar', jars[0], '--spring.profiles.active=' + db, '--spring.datasource.url=' + url,
+                            '--spring.flyway.schemas=' + PARITY_SCHEMA[db], '--spring.flyway.default-schema=' + PARITY_SCHEMA[db],
                             '--spring.main.web-application-type=none', '--spring.main.banner-mode=off',
                             '--spring.flyway.clean-disabled=false', '--logging.level.root=WARN',
                             '--kestrel.parity.cases=' + cin, '--kestrel.parity.out=' + cout],
