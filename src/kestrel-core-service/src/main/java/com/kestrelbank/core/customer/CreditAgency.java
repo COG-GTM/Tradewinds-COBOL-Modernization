@@ -3,6 +3,7 @@ package com.kestrelbank.core.customer;
 import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.cics.TaskContext;
 import com.kestrelbank.core.support.CicsRandom;
+import java.math.BigDecimal;
 import java.time.Duration;
 
 /**
@@ -26,9 +27,9 @@ final class CreditAgency {
         parent.event("LINK", "CRDTAGY" + agency, "0");
         CicsRandom random = new CicsRandom(parent.environment().randomSeed());
         // COMPUTE WS-DELAY-AMT = ((3 - 1) * FUNCTION RANDOM(WS-SEED)) + 1, WS-SEED = EIBTASKN.
-        long delay = (long) (2 * random.random(parent.taskNumber() + agency)) + 1;
+        long delay = random.random(parent.taskNumber() + agency).multiply(BigDecimal.TWO).longValue() + 1;
         // COMPUTE WS-NEW-CREDSCORE = ((999 - 1) * FUNCTION RANDOM) + 1.
-        container.set((int) (998 * random.random()) + 1, "COMM-CREDIT-SCORE");
+        container.set(random.random().multiply(BigDecimal.valueOf(998)).intValue() + 1, "COMM-CREDIT-SCORE");
         return Duration.ofSeconds(delay);
     }
 }

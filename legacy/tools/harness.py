@@ -126,6 +126,10 @@ def run_case(case, db=None):
         if not k.startswith('CBSA_'):
             raise ValueError('case env may only set CBSA_* variables, not %s' % k)
         env[k] = str(v)
+    for k, v in case.get('commarea_in', {}).get('map_fields', {}).items():
+        # CBSACICS reads CBSA_MAPIN with fgets(line[600]): one NAME=value per line
+        if '\n' in '%s%s' % (k, v) or '=' in k or len(('%s=%s\n' % (k, v)).encode('latin-1')) >= 600:
+            raise ValueError('map field %r: no newline or "=" in the name, line under 600 bytes' % k)
     work = tempfile.mkdtemp(prefix='cbsa-')
     try:
         dbp = db or os.path.join(work, 'cbsa.db')
@@ -143,7 +147,7 @@ def run_case(case, db=None):
             raw = bytes(cobcopy.encode(layout, ci))
         else:
             raw = ci.get('commarea', '').encode('latin-1')
-            with open(os.path.join(work, 'mapin'), 'w') as f:
+            with open(os.path.join(work, 'mapin'), 'w', encoding='latin-1') as f:
                 for k, v in ci.get('map_fields', {}).items():
                     f.write('%s=%s\n' % (k, v))
         with open(os.path.join(work, 'in'), 'wb') as f:
@@ -202,7 +206,7 @@ def diff(a, b, path=''):
     elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
             out += diff(x, y, '%s[%d]' % (path, i))
-    elif a != b:
+    elif a != b or isinstance(a, bool) != isinstance(b, bool):
         out.append('%s: expected=%r actual=%r' % (path, a, b))
     return out
 
