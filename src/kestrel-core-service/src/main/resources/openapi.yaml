@@ -355,7 +355,10 @@ components:
         - $ref: '#/components/schemas/AccountRequest'
         - type: object
           properties:
-            accountType: {type: string, enum: [ISA, SAVING, CURRENT, LOAN, MORTGAGE]}
+            accountType:
+              type: string
+              description: CREACC matches the type by prefix, so trailing spaces are allowed.
+              pattern: '^(ISA|SAVING|CURRENT|LOAN|MORTGAGE)'
     TransferRequest:
       type: object
       required: [targetAccount, amount]
