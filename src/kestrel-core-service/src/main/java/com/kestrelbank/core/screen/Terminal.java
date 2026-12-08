@@ -4,12 +4,15 @@ import com.kestrelbank.core.cics.CicsAbend;
 import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.cics.ProgramResult;
 import com.kestrelbank.core.cics.TaskContext;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The 3270 side of one pseudo-conversational task: the attention key ({@code EIBAID}), the
@@ -55,8 +58,9 @@ final class Terminal {
         if ("CLEAR".equals(aidName) || "PA1".equals(aidName) || "PA2".equals(aidName) || "PA3".equals(aidName)) {
             a = "CLEAR".equals(aidName) ? CLEAR : "PA1".equals(aidName) ? PA1 : "PA2".equals(aidName) ? PA2 : PA3;
         } else if (aidName != null && aidName.startsWith("PF")) {
-            int k = Integer.parseInt(aidName.substring(2));
-            a = k >= 1 && k <= 12 ? "123456789:#@".charAt(k - 1) : ENTER;
+            Matcher digits = Pattern.compile("\\s*([+-]?\\d+).*", Pattern.DOTALL).matcher(aidName.substring(2));
+            BigInteger k = digits.matches() ? new BigInteger(digits.group(1)) : BigInteger.ZERO;
+            a = k.signum() > 0 && k.compareTo(BigInteger.valueOf(12)) <= 0 ? "123456789:#@".charAt(k.intValue() - 1) : ENTER;
         }
         this.aid = a;
         String ca = input.get("commarea") == null ? "" : input.getString("commarea");
