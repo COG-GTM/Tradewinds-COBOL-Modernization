@@ -95,5 +95,9 @@ class ApiErrorMappingTest {
         mvc.perform(put("/account/transfer/1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"targetAccount\":123456789,\"amount\":1}")).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.errorMessage").value("Target account number 123456789 cannot be found."));
+        mvc.perform(put("/account/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"sortCode\":\"987654\",\"accountType\":\"SAVING\",\"interestRate\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorMessage").value("Interest rate cannot be greater than 9999.99%."));
     }
 }

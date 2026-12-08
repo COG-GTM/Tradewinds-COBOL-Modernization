@@ -120,6 +120,10 @@ public class AccountApiService {
         if (invalid != null) {
             return invalid;
         }
+        if (r.interestRate() != null && (r.interestRate().signum() < 0
+                || r.interestRate().compareTo(new BigDecimal("9999.99")) > 0)) {
+            return ResponseEntity.status(400).body(Map.of(ERROR, "Interest rate cannot be greater than 9999.99%."));
+        }
         Commarea c = programs.commarea("UPDACC");
         c.set("ACCT", "COMM-EYE");
         c.set(SortCode.VALUE, "COMM-SCODE");
