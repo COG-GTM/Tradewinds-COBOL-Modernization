@@ -1,0 +1,86 @@
+{
+  "program": "UPDCUST",
+  "flow": "REST update customer",
+  "case": "rest-name-and-address",
+  "description": "REST PUT /customer/2: Update name and address of customer 2",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/UPDCUST/name-and-address.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "PUT",
+    "path": "/customer/2",
+    "body": {
+      "sortCode": "987654",
+      "customerName": "Mr Updated N Name",
+      "customerAddress": "99 New Road, Norwich"
+    }
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "id": "0000000002",
+      "sortCode": "987654",
+      "customerName": "Mr Updated N Name",
+      "customerAddress": "99 New Road, Norwich",
+      "dateOfBirth": "1979-03-07"
+    },
+    "program_commarea": {
+      "COMM-EYE": "CUST",
+      "COMM-SCODE": "987654",
+      "COMM-CUSTNO": "0000000002",
+      "COMM-NAME": "Mr Updated N Name",
+      "COMM-ADDR": "99 New Road, Norwich",
+      "COMM-DOB": 3071979,
+      "COMM-CREDIT-SCORE": 630,
+      "COMM-CS-REVIEW-DATE": 26012026,
+      "COMM-UPD-SUCCESS": "Y",
+      "COMM-UPD-FAIL-CD": ""
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [
+        {
+          "key": {
+            "CUSTOMER_SORTCODE": "987654",
+            "CUSTOMER_NUMBER": "0000000002"
+          },
+          "changes": {
+            "CUSTOMER_NAME": [
+              "Dr James A Wilmore",
+              "Mr Updated N Name"
+            ],
+            "CUSTOMER_ADDRESS": [
+              "39 Gorse Grove, Peterborough",
+              "99 New Road, Norwich"
+            ]
+          }
+        }
+      ],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}

@@ -1,0 +1,88 @@
+{
+  "program": "UPDCUST",
+  "flow": "REST update customer",
+  "case": "rest-ignores-dob-and-score",
+  "description": "REST PUT /customer/6: DOB / credit score in COMMAREA are not updated",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/UPDCUST/ignores-dob-and-score.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "PUT",
+    "path": "/customer/6",
+    "body": {
+      "sortCode": "987654",
+      "customerName": "Mrs Some O Body",
+      "customerAddress": "8 Elm Close, Hull",
+      "dateOfBirth": "2000-01-01",
+      "customerCreditScore": 999
+    }
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "id": "0000000006",
+      "sortCode": "987654",
+      "customerName": "Mrs Some O Body",
+      "customerAddress": "8 Elm Close, Hull",
+      "dateOfBirth": "1958-10-06"
+    },
+    "program_commarea": {
+      "COMM-EYE": "CUST",
+      "COMM-SCODE": "987654",
+      "COMM-CUSTNO": "0000000006",
+      "COMM-NAME": "Mrs Some O Body",
+      "COMM-ADDR": "8 Elm Close, Hull",
+      "COMM-DOB": 10061958,
+      "COMM-CREDIT-SCORE": 413,
+      "COMM-CS-REVIEW-DATE": 16012026,
+      "COMM-UPD-SUCCESS": "Y",
+      "COMM-UPD-FAIL-CD": ""
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [
+        {
+          "key": {
+            "CUSTOMER_SORTCODE": "987654",
+            "CUSTOMER_NUMBER": "0000000006"
+          },
+          "changes": {
+            "CUSTOMER_NAME": [
+              "Miss Josephine  Parker",
+              "Mrs Some O Body"
+            ],
+            "CUSTOMER_ADDRESS": [
+              "97 Douglas Escalade, Carlisle",
+              "8 Elm Close, Hull"
+            ]
+          }
+        }
+      ],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}

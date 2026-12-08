@@ -1,0 +1,382 @@
+openapi: 3.0.3
+info:
+  title: Kestrel Bank Core Banking API (Java 21)
+  version: 0.1.0
+  description: >
+    Kestrel Financial Group core banking REST API, compatible with the legacy Liberty JAX-RS
+    resources. Every operation runs the named CICS business program through the port seam.
+    Identifiers are zero-padded strings (accounts 8 digits, customers 10); dates are yyyy-mm-dd
+    unless noted; errors are {"errorMessage": "..."}.
+servers:
+  - url: /
+tags:
+  - name: customer
+  - name: account
+  - name: payments
+  - name: bank
+paths:
+  /customer:
+    post:
+      tags: [customer]
+      summary: Create a customer (CRECUST)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CustomerRequest'}
+      responses:
+        '201':
+          description: Customer created; dateOfBirth in Liberty DateFormat style (e.g. "Jun 23, 1912")
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CreatedCustomer'}
+        '400': {$ref: '#/components/responses/Error'}
+        '500': {$ref: '#/components/responses/Error'}
+  /customer/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      tags: [customer]
+      summary: Customer inquiry (INQCUST); 0 = random customer, 9999999999 = last customer
+      responses:
+        '200':
+          description: Customer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Customer'}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [customer]
+      summary: Update customer name and address (UPDCUST)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CustomerRequest'}
+      responses:
+        '200':
+          description: Updated customer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UpdatedCustomer'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [customer]
+      summary: Delete a customer and all of their accounts (DELCUS)
+      responses:
+        '200':
+          description: Deleted customer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Customer'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account:
+    post:
+      tags: [account]
+      summary: Open an account (CREACC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountRequest'}
+      responses:
+        '201':
+          description: Account opened
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account/{accountNumber}:
+    parameters:
+      - {name: accountNumber, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      tags: [account]
+      summary: Account inquiry (INQACC); 99999999 = last account
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      tags: [account]
+      summary: Update account type, interest rate and overdraft (UPDACC); balances are ignored
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AccountRequest'}
+      responses:
+        '200':
+          description: Updated account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    delete:
+      tags: [account]
+      summary: Delete an account (DELACC)
+      responses:
+        '200':
+          description: Deleted account
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Account'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account/retrieveByCustomerNumber/{customerNumber}:
+    parameters:
+      - {name: customerNumber, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      tags: [account]
+      summary: A customer's accounts (INQACCCU)
+      responses:
+        '200':
+          description: Accounts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CustomerAccounts'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account/debit/{accountNumber}:
+    parameters:
+      - {name: accountNumber, in: path, required: true, schema: {type: integer, format: int64}}
+    put:
+      tags: [payments]
+      summary: Debit an account (DBCRFUN with a negative amount)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DebitCreditRequest'}
+      responses:
+        '200':
+          description: New balances
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Balance'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account/credit/{accountNumber}:
+    parameters:
+      - {name: accountNumber, in: path, required: true, schema: {type: integer, format: int64}}
+    put:
+      tags: [payments]
+      summary: Credit an account (DBCRFUN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DebitCreditRequest'}
+      responses:
+        '200':
+          description: New balances
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Balance'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /account/transfer/{accountNumber}:
+    parameters:
+      - {name: accountNumber, in: path, required: true, description: Source account, schema: {type: integer, format: int64}}
+    put:
+      tags: [payments]
+      summary: Transfer between two Kestrel accounts (XFRFUN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TransferRequest'}
+      responses:
+        '200':
+          description: Target account balances (Liberty contract) plus the source account's new balances
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TransferResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /processedTransaction:
+    get:
+      tags: [bank]
+      summary: PROCTRAN audit trail in date/time order
+      parameters:
+        - {name: limit, in: query, schema: {type: integer}}
+        - {name: offset, in: query, schema: {type: integer}}
+        - {name: accountNumber, in: query, description: Only this account (8 digits), schema: {type: string}}
+      responses:
+        '200':
+          description: Processed transactions
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProcessedTransactions'}
+  /sortCode:
+    get:
+      tags: [bank]
+      summary: Kestrel Bank sort code (GETSCODE)
+      responses:
+        '200':
+          description: Sort code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sortCode: {type: string, example: '987654'}
+  /companyName:
+    get:
+      tags: [bank]
+      summary: Company name literal of the legacy system (GETCOMPY)
+      responses:
+        '200':
+          description: Company name
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  companyName: {type: string}
+  /v3/api-docs:
+    get:
+      tags: [bank]
+      summary: This OpenAPI document as JSON
+      responses:
+        '200': {description: OpenAPI 3 document}
+  /v3/api-docs.yaml:
+    get:
+      tags: [bank]
+      summary: This OpenAPI document as YAML
+      responses:
+        '200': {description: OpenAPI 3 document}
+components:
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [errorMessage]
+            properties:
+              errorMessage: {type: string}
+  schemas:
+    CustomerRequest:
+      type: object
+      properties:
+        sortCode: {type: string, example: '987654'}
+        customerName: {type: string, example: Mr Alan T Turing}
+        customerAddress: {type: string}
+        dateOfBirth: {type: string, example: '1912-06-23'}
+        customerCreditScore: {type: integer}
+    Customer:
+      type: object
+      properties:
+        sortCode: {type: string}
+        id: {type: string, example: '0000000001'}
+        customerName: {type: string}
+        customerAddress: {type: string}
+        dateOfBirth: {type: string, example: '1967-10-21'}
+        customerCreditScore: {type: string, example: '397'}
+        customerCreditScoreReviewDate: {type: string, example: '2026-02-04'}
+    CreatedCustomer:
+      type: object
+      properties:
+        id: {type: string}
+        sortCode: {type: string}
+        customerName: {type: string}
+        customerAddress: {type: string}
+        dateOfBirth: {type: string, example: 'Jun 23, 1912'}
+    UpdatedCustomer:
+      type: object
+      properties:
+        id: {type: string}
+        sortCode: {type: string}
+        customerName: {type: string}
+        customerAddress: {type: string}
+        dateOfBirth: {type: string}
+    AccountRequest:
+      type: object
+      properties:
+        sortCode: {type: string, example: '987654'}
+        customerNumber: {type: string, example: '9'}
+        accountType: {type: string, enum: [ISA, SAVING, CURRENT, LOAN, MORTGAGE]}
+        interestRate: {type: number}
+        overdraft: {type: integer}
+        availableBalance: {type: number}
+        actualBalance: {type: number}
+    Account:
+      type: object
+      properties:
+        sortCode: {type: string}
+        id: {type: string, example: '00000001'}
+        customerNumber: {type: string, example: '0000000001'}
+        accountType: {type: string}
+        availableBalance: {type: number}
+        actualBalance: {type: number}
+        interestRate: {type: number}
+        overdraft: {type: integer}
+        lastStatementDate: {type: string}
+        nextStatementDate: {type: string}
+        dateOpened: {type: string}
+    CustomerAccounts:
+      type: object
+      properties:
+        customerNumber: {type: string}
+        numberOfAccounts: {type: integer}
+        accounts:
+          type: array
+          items: {$ref: '#/components/schemas/Account'}
+    DebitCreditRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount: {type: number, example: 55.55}
+        origin:
+          type: string
+          enum: [TELLER, PAYMENT]
+          default: TELLER
+          description: TELLER = branch counter; PAYMENT = payment interface (overdraft and LOAN/MORTGAGE rules apply)
+    Balance:
+      type: object
+      properties:
+        sortCode: {type: string}
+        id: {type: string}
+        availableBalance: {type: number}
+        actualBalance: {type: number}
+    TransferRequest:
+      type: object
+      required: [targetAccount, amount]
+      properties:
+        targetAccount: {type: integer, example: 6}
+        amount: {type: number, example: 250.00}
+    TransferResult:
+      allOf:
+        - {$ref: '#/components/schemas/Balance'}
+        - type: object
+          properties:
+            sourceAccount:
+              type: object
+              properties:
+                id: {type: string}
+                availableBalance: {type: number}
+                actualBalance: {type: number}
+    ProcessedTransactions:
+      type: object
+      properties:
+        numberOfProcessedTransactionRecords: {type: integer}
+        success: {type: string, example: 'Y'}
+        processedTransactions:
+          type: array
+          items:
+            type: object
+            properties:
+              sortCode: {type: string}
+              accountNumber: {type: string}
+              amount: {type: number}
+              timestamp: {type: string, example: 'Jan 15, 2026, 10:30:00 AM'}
+              description: {type: string}
+              type: {type: string}
+              reference: {type: string}
+              targetAccount: {type: string}
+              targetSortcode: {type: string}

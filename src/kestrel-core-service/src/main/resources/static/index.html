@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel Bank — Core Banking (Java 21)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B5E50'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="kestrel.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="brand">
+    <div class="brand-inner">
+      <span class="mark" aria-hidden="true">K</span>
+      <h1>Kestrel Bank — Core Banking (Java 21)</h1>
+    </div>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#/customer" data-nav="customer">Customer lookup</a></li>
+        <li><a href="#/account" data-nav="account">Account view</a></li>
+        <li><a href="#/transfer" data-nav="transfer">Transfer</a></li>
+        <li><a href="#/payments" data-nav="payments">Debit / credit</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="view-customer" class="view" aria-labelledby="customer-title">
+      <h2 id="customer-title">Customer lookup</h2>
+      <form id="customer-form" class="card form-row" novalidate>
+        <div class="field">
+          <label for="customer-number">Customer number</label>
+          <input id="customer-number" name="customer" inputmode="numeric" autocomplete="off" required pattern="\d{1,10}" aria-describedby="customer-hint">
+          <span id="customer-hint" class="hint">Up to 10 digits, e.g. 0000000002</span>
+        </div>
+        <button type="submit">Look up customer</button>
+      </form>
+      <div id="customer-error" class="alert" role="alert" hidden></div>
+      <div id="customer-result" hidden>
+        <div class="card">
+          <h3>Customer details</h3>
+          <dl class="details" id="customer-details"></dl>
+        </div>
+        <div class="card">
+          <h3>Accounts</h3>
+          <table aria-describedby="accounts-caption">
+            <caption id="accounts-caption" class="sr-only">Accounts held by the customer</caption>
+            <thead><tr><th scope="col">Account</th><th scope="col">Type</th><th scope="col" class="num">Available balance</th><th scope="col" class="num">Actual balance</th><th scope="col" class="num">Overdraft</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="customer-accounts"></tbody>
+          </table>
+          <p id="customer-no-accounts" hidden>This customer has no accounts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-account" class="view" aria-labelledby="account-title" hidden>
+      <h2 id="account-title">Account view</h2>
+      <form id="account-form" class="card form-row" novalidate>
+        <div class="field">
+          <label for="account-number">Account number</label>
+          <input id="account-number" name="account" inputmode="numeric" autocomplete="off" required pattern="\d{1,8}" aria-describedby="account-hint">
+          <span id="account-hint" class="hint">Up to 8 digits, e.g. 00000007</span>
+        </div>
+        <button type="submit">View account</button>
+      </form>
+      <div id="account-error" class="alert" role="alert" hidden></div>
+      <div id="account-result" hidden>
+        <div class="card">
+          <h3>Account <span id="account-heading-number"></span></h3>
+          <div class="balances">
+            <div><span class="label">Available balance</span><span class="amount" id="account-available"></span></div>
+            <div><span class="label">Actual balance</span><span class="amount" id="account-actual"></span></div>
+          </div>
+          <dl class="details" id="account-details"></dl>
+          <p class="actions"><a href="#/transfer" id="account-transfer-link" class="button-link">Transfer from this account</a> <a href="#/payments" id="account-payments-link" class="button-link secondary">Debit / credit</a></p>
+        </div>
+        <div class="card">
+          <h3>Recent transactions (PROCTRAN)</h3>
+          <table>
+            <caption class="sr-only">Most recent processed transactions for the account, newest first</caption>
+            <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Reference</th><th scope="col" class="num">Amount</th></tr></thead>
+            <tbody id="account-proctran"></tbody>
+          </table>
+          <p id="account-no-proctran" hidden>No processed transactions for this account yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-transfer" class="view" aria-labelledby="transfer-title" hidden>
+      <h2 id="transfer-title">Transfer between accounts</h2>
+      <form id="transfer-form" class="card form-grid" novalidate>
+        <div class="field">
+          <label for="transfer-from">From account</label>
+          <input id="transfer-from" name="from" inputmode="numeric" autocomplete="off" required pattern="\d{1,8}">
+        </div>
+        <div class="field">
+          <label for="transfer-to">To account</label>
+          <input id="transfer-to" name="to" inputmode="numeric" autocomplete="off" required pattern="\d{1,8}">
+        </div>
+        <div class="field">
+          <label for="transfer-amount">Amount (£)</label>
+          <input id="transfer-amount" name="amount" inputmode="decimal" autocomplete="off" required>
+        </div>
+        <button type="submit">Transfer</button>
+      </form>
+      <div id="transfer-error" class="alert" role="alert" hidden></div>
+      <div id="transfer-result" class="card success" role="status" hidden>
+        <h3>Transfer complete</h3>
+        <table>
+          <caption class="sr-only">New balances after the transfer</caption>
+          <thead><tr><th scope="col">Account</th><th scope="col" class="num">New available balance</th><th scope="col" class="num">New actual balance</th></tr></thead>
+          <tbody id="transfer-balances"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-payments" class="view" aria-labelledby="payments-title" hidden>
+      <h2 id="payments-title">Debit / credit</h2>
+      <form id="payments-form" class="card form-grid" novalidate>
+        <div class="field">
+          <label for="payment-account">Account number</label>
+          <input id="payment-account" name="account" inputmode="numeric" autocomplete="off" required pattern="\d{1,8}">
+        </div>
+        <div class="field">
+          <label for="payment-amount">Amount (£)</label>
+          <input id="payment-amount" name="amount" inputmode="decimal" autocomplete="off" required>
+        </div>
+        <fieldset class="field">
+          <legend>Operation</legend>
+          <label class="inline"><input type="radio" name="operation" value="debit" checked> Debit</label>
+          <label class="inline"><input type="radio" name="operation" value="credit"> Credit</label>
+        </fieldset>
+        <div class="field">
+          <label for="payment-origin">Channel</label>
+          <select id="payment-origin" name="origin">
+            <option value="TELLER">Branch teller</option>
+            <option value="PAYMENT">Payment interface</option>
+          </select>
+        </div>
+        <button type="submit">Post</button>
+      </form>
+      <div id="payments-error" class="alert" role="alert" hidden></div>
+      <div id="payments-result" class="card success" role="status" hidden>
+        <h3 id="payments-result-title">Posted</h3>
+        <div class="balances">
+          <div><span class="label">Available balance</span><span class="amount" id="payments-available"></span></div>
+          <div><span class="label">Actual balance</span><span class="amount" id="payments-actual"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Kestrel Financial Group · Sort code <span id="sort-code">987654</span> · Business logic runs in the Java 21 ports of the legacy CICS programs.</p>
+  </footer>
+  <script src="kestrel.js"></script>
+</body>
+</html>

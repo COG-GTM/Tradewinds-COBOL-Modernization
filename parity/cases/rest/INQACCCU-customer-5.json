@@ -1,0 +1,122 @@
+{
+  "program": "INQACCCU",
+  "flow": "REST customer accounts",
+  "case": "rest-customer-5",
+  "description": "REST GET /account/retrieveByCustomerNumber/5: List accounts of customer 5 (ISA + MORTGAGE)",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/INQACCCU/customer-5.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "GET",
+    "path": "/account/retrieveByCustomerNumber/5",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "customerNumber": "0000000005",
+      "numberOfAccounts": 2,
+      "accounts": [
+        {
+          "sortCode": "987654",
+          "id": "00000016",
+          "customerNumber": "0000000005",
+          "accountType": "ISA",
+          "availableBalance": 485736.84,
+          "actualBalance": 485736.84,
+          "interestRate": 2.1,
+          "overdraft": 0,
+          "lastStatementDate": "2021-01-07",
+          "nextStatementDate": "2021-01-08",
+          "dateOpened": "1996-10-08"
+        },
+        {
+          "sortCode": "987654",
+          "id": "00000074",
+          "customerNumber": "0000000005",
+          "accountType": "MORTGAGE",
+          "availableBalance": -150000.0,
+          "actualBalance": -150000.0,
+          "interestRate": 3.25,
+          "overdraft": 0,
+          "lastStatementDate": "2026-10-01",
+          "nextStatementDate": "2026-09-02",
+          "dateOpened": "2026-10-01"
+        }
+      ]
+    },
+    "program_commarea": {
+      "NUMBER-OF-ACCOUNTS": 2,
+      "CUSTOMER-NUMBER": 5,
+      "COMM-SUCCESS": "Y",
+      "COMM-FAIL-CODE": "0",
+      "CUSTOMER-FOUND": "Y",
+      "COMM-PCB-POINTER": null,
+      "ACCOUNT-DETAILS": [
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000005",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 16,
+          "COMM-ACC-TYPE": "ISA",
+          "COMM-INT-RATE": 2.1,
+          "COMM-OPENED": 10081996,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": 485736.84,
+          "COMM-ACTUAL-BAL": 485736.84
+        },
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000005",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 74,
+          "COMM-ACC-TYPE": "MORTGAGE",
+          "COMM-INT-RATE": 3.25,
+          "COMM-OPENED": 10012026,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 10012026,
+          "COMM-NEXT-STMT-DT": 9022026,
+          "COMM-AVAIL-BAL": -150000.0,
+          "COMM-ACTUAL-BAL": -150000.0
+        }
+      ]
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "LINK",
+      "INQCUST",
+      "269"
+    ]
+  ]
+}

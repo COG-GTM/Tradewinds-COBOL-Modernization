@@ -1,0 +1,67 @@
+{
+  "program": "DELCUS",
+  "flow": "REST delete customer",
+  "case": "rest-not-found",
+  "description": "REST DELETE /customer/999: Delete non-existent customer 999",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/DELCUS/not-found.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "DELETE",
+    "path": "/customer/999",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 404,
+    "body": {
+      "errorMessage": "Customer 999 not found"
+    },
+    "program_commarea": {
+      "COMM-EYE": "CUST",
+      "COMM-SCODE": "987654",
+      "COMM-CUSTNO": "0000000999",
+      "COMM-NAME": "",
+      "COMM-ADDR": "",
+      "COMM-DOB": 0,
+      "COMM-CREDIT-SCORE": 0,
+      "COMM-CS-REVIEW-DATE": 0,
+      "COMM-DEL-SUCCESS": "N",
+      "COMM-DEL-FAIL-CD": "1"
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "LINK",
+      "INQCUST",
+      "269"
+    ]
+  ]
+}

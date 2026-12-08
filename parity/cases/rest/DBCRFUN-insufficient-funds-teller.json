@@ -1,0 +1,100 @@
+{
+  "program": "DBCRFUN",
+  "flow": "REST debit/credit",
+  "case": "rest-insufficient-funds-teller",
+  "description": "REST PUT /account/debit/76: Teller debit larger than balance + overdraft (account 76)",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/DBCRFUN/insufficient-funds-teller.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "PUT",
+    "path": "/account/debit/76",
+    "body": {
+      "amount": 600.0,
+      "origin": "TELLER"
+    }
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "sortCode": "987654",
+      "id": "00000076",
+      "availableBalance": -600.0,
+      "actualBalance": -600.0
+    },
+    "program_commarea": {
+      "COMM-ACCNO": "00000076",
+      "COMM-AMT": -600.0,
+      "COMM-SORTC": 987654,
+      "COMM-AV-BAL": -600.0,
+      "COMM-ACT-BAL": -600.0,
+      "COMM-ORIGIN": {
+        "COMM-APPLID": "",
+        "COMM-USERID": "",
+        "COMM-FACILITY-NAME": "",
+        "COMM-NETWRK-ID": "",
+        "COMM-FACILTYPE": 0
+      },
+      "COMM-SUCCESS": "Y",
+      "COMM-FAIL-CODE": "0"
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [
+        {
+          "key": {
+            "ACCOUNT_SORTCODE": "987654",
+            "ACCOUNT_NUMBER": "00000076"
+          },
+          "changes": {
+            "ACCOUNT_AVAILABLE_BALANCE": [
+              0,
+              -600
+            ],
+            "ACCOUNT_ACTUAL_BALANCE": [
+              0,
+              -600
+            ]
+          }
+        }
+      ],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [
+        {
+          "PROCTRAN_EYECATCHER": "PRTR",
+          "PROCTRAN_SORTCODE": "987654",
+          "PROCTRAN_NUMBER": "00000076",
+          "PROCTRAN_DATE": "2026-01-15",
+          "PROCTRAN_TIME": "103000",
+          "PROCTRAN_REF": "000000000100",
+          "PROCTRAN_TYPE": "DEB",
+          "PROCTRAN_DESC": "COUNTER WTHDRW",
+          "PROCTRAN_AMOUNT": -600
+        }
+      ],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}

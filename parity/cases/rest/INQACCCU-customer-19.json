@@ -1,0 +1,95 @@
+{
+  "program": "INQACCCU",
+  "flow": "REST customer accounts",
+  "case": "rest-customer-19",
+  "description": "REST GET /account/retrieveByCustomerNumber/19: List accounts of customer 19 (1 account)",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/INQACCCU/customer-19.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "GET",
+    "path": "/account/retrieveByCustomerNumber/19",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "customerNumber": "0000000019",
+      "numberOfAccounts": 1,
+      "accounts": [
+        {
+          "sortCode": "987654",
+          "id": "00000050",
+          "customerNumber": "0000000019",
+          "accountType": "ISA",
+          "availableBalance": 991242.27,
+          "actualBalance": 991242.27,
+          "interestRate": 2.1,
+          "overdraft": 0,
+          "lastStatementDate": "2021-01-07",
+          "nextStatementDate": "2021-01-08",
+          "dateOpened": "1909-06-09"
+        }
+      ]
+    },
+    "program_commarea": {
+      "NUMBER-OF-ACCOUNTS": 1,
+      "CUSTOMER-NUMBER": 19,
+      "COMM-SUCCESS": "Y",
+      "COMM-FAIL-CODE": "0",
+      "CUSTOMER-FOUND": "Y",
+      "COMM-PCB-POINTER": null,
+      "ACCOUNT-DETAILS": [
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000019",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 50,
+          "COMM-ACC-TYPE": "ISA",
+          "COMM-INT-RATE": 2.1,
+          "COMM-OPENED": 6091909,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": 991242.27,
+          "COMM-ACTUAL-BAL": 991242.27
+        }
+      ]
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "LINK",
+      "INQCUST",
+      "269"
+    ]
+  ]
+}

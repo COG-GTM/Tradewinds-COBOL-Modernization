@@ -1,0 +1,76 @@
+{
+  "program": "INQCUST",
+  "flow": "REST customer inquiry",
+  "case": "rest-found-17",
+  "description": "REST GET /customer/17: Inquire mid-range customer 17",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/INQCUST/found-17.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "GET",
+    "path": "/customer/17",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "sortCode": "987654",
+      "id": "0000000017",
+      "customerName": "Ms Donald X Jackson",
+      "customerAddress": "54 Oak Court, Leicester",
+      "dateOfBirth": "1991-06-09",
+      "customerCreditScore": "507",
+      "customerCreditScoreReviewDate": "2026-01-26"
+    },
+    "program_commarea": {
+      "INQCUST-EYE": "CUST",
+      "INQCUST-SCODE": "987654",
+      "INQCUST-CUSTNO": 17,
+      "INQCUST-NAME": "Ms Donald X Jackson",
+      "INQCUST-ADDR": "54 Oak Court, Leicester",
+      "INQCUST-DOB": {
+        "INQCUST-DOB-DD": 9,
+        "INQCUST-DOB-MM": 6,
+        "INQCUST-DOB-YYYY": 1991
+      },
+      "INQCUST-CREDIT-SCORE": 507,
+      "INQCUST-CS-REVIEW-DT": {
+        "INQCUST-CS-REVIEW-DD": 26,
+        "INQCUST-CS-REVIEW-MM": 1,
+        "INQCUST-CS-REVIEW-YYYY": 2026
+      },
+      "INQCUST-INQ-SUCCESS": "Y",
+      "INQCUST-INQ-FAIL-CD": "0",
+      "INQCUST-PCB-POINTER": null
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}

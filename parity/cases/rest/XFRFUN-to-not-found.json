@@ -1,0 +1,74 @@
+{
+  "program": "XFRFUN",
+  "flow": "REST transfer",
+  "case": "rest-to-not-found",
+  "description": "REST PUT /account/transfer/1: To-account 99999 does not exist",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/XFRFUN/to-not-found.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "PUT",
+    "path": "/account/transfer/1",
+    "body": {
+      "targetAccount": 99999,
+      "amount": 1.0
+    }
+  },
+  "commarea_out": {
+    "http_status": 404,
+    "body": {
+      "errorMessage": "Target account number 99999 cannot be found."
+    },
+    "program_commarea": {
+      "COMM-FACCNO": 1,
+      "COMM-FSCODE": 987654,
+      "COMM-TACCNO": 99999,
+      "COMM-TSCODE": 987654,
+      "COMM-AMT": 1.0,
+      "COMM-FAVBAL": 623374.58,
+      "COMM-FACTBAL": 623374.58,
+      "COMM-TAVBAL": 0.0,
+      "COMM-TACTBAL": 0.0,
+      "COMM-FAIL-CODE": "2",
+      "COMM-SUCCESS": "N"
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "ROLLBACK",
+      "XFRFUN"
+    ],
+    [
+      "ROLLBACK",
+      "XFRFUN"
+    ]
+  ]
+}
