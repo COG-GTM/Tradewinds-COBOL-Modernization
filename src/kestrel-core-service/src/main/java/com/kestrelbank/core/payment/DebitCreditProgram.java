@@ -57,6 +57,8 @@ public class DebitCreditProgram implements CicsProgram {
                 : String.format(Locale.ROOT, "%-8.8s", c.getString("COMM-ACCNO"));
 
         Optional<Account> found;
+        // ENQ the row so a concurrent task cannot change the balance between this SELECT and the UPDATE.
+        task.enq("ACCOUNT-" + SortCode.VALUE + "-" + accountNumber);
         try {
             found = accounts.find(SortCode.VALUE, accountNumber);
         } catch (DataAccessException e) {

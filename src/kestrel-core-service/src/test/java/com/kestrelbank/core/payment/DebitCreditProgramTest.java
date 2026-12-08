@@ -7,7 +7,12 @@ import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.data.ProcTran;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -180,5 +185,21 @@ class DebitCreditProgramTest extends PaymentTestSupport {
         assertThat(row.ref()).isEqualTo("000000000100");
         assertThat(row.date()).isEqualTo(LocalDate.of(2026, 1, 15));
         assertThat(row.time()).isEqualTo("103000");
+    }
+
+    @Test
+    void concurrentCreditsToSameAccountDoNotLoseBalanceUpdates() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        List<Future<TaskOutcome>> outcomes = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            outcomes.add(pool.submit(() -> run("DBCRFUN", pay(1, "1.00", TELLER))));
+        }
+        for (Future<TaskOutcome> outcome : outcomes) {
+            assertThat(outcome.get().result().commarea().getString("COMM-SUCCESS")).isEqualTo("Y");
+        }
+        pool.shutdown();
+
+        assertThat(account(1).availableBalance()).isEqualByComparingTo("623415.58");
+        assertThat(newProcTranRows()).hasSize(40);
     }
 }

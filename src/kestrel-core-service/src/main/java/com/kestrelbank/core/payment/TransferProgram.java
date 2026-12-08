@@ -26,6 +26,8 @@ import org.springframework.stereotype.Component;
  * LINKing ABNDPROC). Rows are updated lower account number first (lock ordering); a missing FROM
  * account fails with 1 and a missing TO account with 2, each backed out with SYNCPOINT ROLLBACK.
  * There is no funds or overdraft check. A successful transfer writes one TFR PROCTRAN row.
+ * Each account row is ENQed (in the same lock order) before it is read, so the SELECT-then-UPDATE
+ * cannot lose a concurrent task's balance change; the ENQs end with the unit of work.
  */
 @Component
 public class TransferProgram implements CicsProgram {
@@ -71,7 +73,7 @@ public class TransferProgram implements CicsProgram {
         }
 
         if (from < to) {
-            updateFrom(c, from, amount);
+            updateFrom(task, c, from, amount);
             if (c.getString("COMM-SUCCESS").equals("Y")) {
                 updateTo(task, c, to, amount);
                 if (c.getString("COMM-SUCCESS").equals("N")) {
@@ -91,7 +93,7 @@ public class TransferProgram implements CicsProgram {
         } else {
             updateTo(task, c, to, amount);
             if (c.getString("COMM-SUCCESS").equals("Y")) {
-                updateFrom(c, from, amount);
+                updateFrom(task, c, from, amount);
                 if (c.getString("COMM-SUCCESS").equals("N")) {
                     if (!c.getString("COMM-FAIL-CODE").equals("1")) {
                         abend(task, "FROM", "FROM", "UAD010(4) - Error updating FROM account " + NO_RESP);
@@ -114,8 +116,9 @@ public class TransferProgram implements CicsProgram {
     }
 
     /** UPDATE-ACCOUNT-DB2-FROM: debit both balances; 1 = not found, 3 = any other SQL failure. */
-    private void updateFrom(Commarea c, long number, BigDecimal amount) {
+    private void updateFrom(TaskContext task, Commarea c, long number, BigDecimal amount) {
         Optional<Account> found;
+        task.enq("ACCOUNT-" + SortCode.VALUE + "-" + String.format(Locale.ROOT, "%08d", number));
         try {
             found = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", number));
         } catch (DataAccessException e) {
@@ -149,6 +152,7 @@ public class TransferProgram implements CicsProgram {
     private void updateTo(TaskContext task, Commarea c, long number, BigDecimal amount) {
         c.set("N", "COMM-SUCCESS");
         Optional<Account> found;
+        task.enq("ACCOUNT-" + SortCode.VALUE + "-" + String.format(Locale.ROOT, "%08d", number));
         try {
             found = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", number));
         } catch (DataAccessException e) {
