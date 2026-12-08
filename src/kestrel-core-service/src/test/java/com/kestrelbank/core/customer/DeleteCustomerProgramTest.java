@@ -1,7 +1,6 @@
 package com.kestrelbank.core.customer;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kestrelbank.core.cics.CicsTaskRunner;
 import com.kestrelbank.core.cics.CicsTaskRunner.TaskOutcome;
@@ -11,11 +10,11 @@ import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.data.SeedLoader;
 import com.kestrelbank.core.support.EnqueueManager;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,10 +87,17 @@ class DeleteCustomerProgramTest {
     void deleteCustomerTakesThePaymentAccountEnqBeforeReadingTheClosingBalance() throws Exception {
         String lock = "ACCOUNT-987654-00000026";
         enqueues.acquire(lock);
-        CompletableFuture<TaskOutcome> deletion;
+        CompletableFuture<TaskOutcome> deletion = new CompletableFuture<>();
+        Thread worker = new Thread(() -> deletion.complete(delete("0000000009")));
         try {
-            deletion = CompletableFuture.supplyAsync(() -> delete("0000000009"));
-            assertThatThrownBy(() -> deletion.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+            worker.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (Arrays.stream(worker.getStackTrace()).noneMatch(f -> f.getClassName()
+                    .equals(EnqueueManager.class.getName()) && f.getMethodName().equals("acquire"))) {
+                assertThat(worker.isAlive() && System.nanoTime() < deadline)
+                        .as("DELCUS must block on the account ENQ").isTrue();
+                Thread.sleep(10);
+            }
             jdbc.update("UPDATE ACCOUNT SET ACCOUNT_ACTUAL_BALANCE = ACCOUNT_ACTUAL_BALANCE + 100.00 "
                     + "WHERE ACCOUNT_SORTCODE = '987654' AND ACCOUNT_NUMBER = '00000026'");
         } finally {
