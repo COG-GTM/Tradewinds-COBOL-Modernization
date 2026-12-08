@@ -117,6 +117,8 @@ recorded but always granted (single-task harness).
   * `next(bits)`: `state = (state * 0x5DEECE66D + 0xB) mod 2^48; return state >>> (48 - bits)`;
     `nextDouble() = ((next(26) << 27) + next(27)) * 2^-53` - i.e. exactly
     `new java.util.Random(CBSA_RANDOM_SEED + s).nextDouble()`.
+  * The runtime stores each draw truncated to 9 decimals (`rnd_out`: `"0.%09lld"` of
+    `(int64)(d * 1e9)`); `t(d)` below is that truncation.
 
 ### Credit-agency algorithm (CRECUST + CRDTAGY1-5)
 
@@ -125,8 +127,8 @@ recorded but always granted (single-task harness).
 2. Each CRDTAGYn (task number `T = parent EIBTASKN + n`) computes
    `delay = INT((3-1) * RANDOM(T)) + 1` (1-2 s, virtual) then
    `score = INT((999-1) * RANDOM) + 1` and puts it back in its container. With the
-   generator above: `r = new Random(seed + T); delay = (int)(2*r.nextDouble())+1;
-   score = (int)(998*r.nextDouble())+1`.
+   generator above: `r = new Random(seed + T); delay = (int)(2*t(r.nextDouble()))+1;
+   score = (int)(998*t(r.nextDouble()))+1`.
 3. CRECUST `DELAY`s 3 s then loops `FETCH ANY NOSUSPEND`; every child has finished
    (max delay 2 s < 3 s), so all 5 scores are averaged:
    `credit score = INT(sum / count)`.
