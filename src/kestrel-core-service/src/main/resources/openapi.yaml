@@ -23,7 +23,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CustomerRequest'}
+            schema: {$ref: '#/components/schemas/CustomerCreateRequest'}
       responses:
         '201':
           description: Customer created; dateOfBirth in Liberty DateFormat style (e.g. "Jun 23, 1912")
@@ -263,7 +263,7 @@ components:
   schemas:
     CustomerRequest:
       type: object
-      description: dateOfBirth is also required when creating a customer (POST); PUT ignores it.
+      description: PUT ignores dateOfBirth; POST uses CustomerCreateRequest.
       required: [sortCode, customerName, customerAddress]
       properties:
         sortCode: {type: string, example: '987654'}
@@ -271,6 +271,11 @@ components:
         customerAddress: {type: string}
         dateOfBirth: {type: string, example: '1912-06-23'}
         customerCreditScore: {type: integer}
+    CustomerCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/CustomerRequest'
+        - type: object
+          required: [dateOfBirth]
     Customer:
       type: object
       properties:
@@ -299,6 +304,7 @@ components:
         dateOfBirth: {type: string}
     AccountRequest:
       type: object
+      required: [sortCode, accountType]
       properties:
         sortCode: {type: string, example: '987654'}
         customerNumber: {type: string, example: '9'}
@@ -306,7 +312,7 @@ components:
           type: string
           description: UPDACC (PUT) accepts any non-blank type; POST uses AccountCreateRequest.
           example: SAVING
-        interestRate: {type: number}
+        interestRate: {type: number, minimum: 0, maximum: 9999.99}
         overdraft: {type: integer}
         availableBalance: {type: number}
         actualBalance: {type: number}
@@ -354,10 +360,12 @@ components:
       allOf:
         - $ref: '#/components/schemas/AccountRequest'
         - type: object
+          required: [customerNumber]
           properties:
             accountType:
               type: string
-              description: CREACC matches the type by prefix, so trailing spaces are allowed.
+              maxLength: 8
+              description: CREACC matches the type by prefix, so trailing spaces are allowed (8 characters at most).
               pattern: '^(ISA|SAVING|CURRENT|LOAN|MORTGAGE)'
     TransferRequest:
       type: object

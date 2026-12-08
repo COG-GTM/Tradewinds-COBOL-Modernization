@@ -86,7 +86,14 @@ public class AccountApiService {
         ResponseEntity<Map<String, Object>> invalid = r.customerNumber() == null
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Customer number is null"))
                 : r.accountType() == null ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type is null"))
+                : r.accountType().length() > 8
+                ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type " + r.accountType() + " is not supported."))
+                : r.overdraft() != null && r.overdraft() < 0
+                ? ResponseEntity.status(400).body(Map.of(ERROR, "Overdraft limit cannot be less than zero."))
                 : validateSortCode(r);
+        if (invalid == null) {
+            invalid = validateInterestRate(r);
+        }
         if (invalid != null) {
             return invalid;
         }
@@ -120,13 +127,9 @@ public class AccountApiService {
         if (invalid != null) {
             return invalid;
         }
-        if (r.interestRate() != null && (r.interestRate().signum() < 0
-                || r.interestRate().compareTo(new BigDecimal("9999.99")) > 0)) {
-            return ResponseEntity.status(400).body(Map.of(ERROR, "Interest rate cannot be greater than 9999.99%."));
-        }
-        if (r.interestRate() != null && r.interestRate().scale() > 2) {
-            return ResponseEntity.status(400).body(Map.of(ERROR,
-                    "Interest rate cannot have more than 2 decimal places. " + r.interestRate().toPlainString()));
+        ResponseEntity<Map<String, Object>> badRate = validateInterestRate(r);
+        if (badRate != null) {
+            return badRate;
         }
         Commarea c = programs.commarea("UPDACC");
         c.set("ACCT", "COMM-EYE");
@@ -162,6 +165,19 @@ public class AccountApiService {
                     : ResponseEntity.status(500).body(Map.of(ERROR, "Failed to delete account " + accountNumber));
         }
         return ResponseEntity.ok(account(out, DELACC));
+    }
+
+    /** Liberty's interest-rate checks; the scale message is not expanded to plain digits (e.g. 1E-99999999). */
+    private static ResponseEntity<Map<String, Object>> validateInterestRate(AccountRequest r) {
+        if (r.interestRate() != null && (r.interestRate().signum() < 0
+                || r.interestRate().compareTo(new BigDecimal("9999.99")) > 0)) {
+            return ResponseEntity.status(400).body(Map.of(ERROR, "Interest rate cannot be greater than 9999.99%."));
+        }
+        if (r.interestRate() != null && r.interestRate().scale() > 2) {
+            return ResponseEntity.status(400).body(Map.of(ERROR,
+                    "Interest rate cannot have more than 2 decimal places. " + r.interestRate()));
+        }
+        return null;
     }
 
     private static ResponseEntity<Map<String, Object>> validateSortCode(AccountRequest r) {

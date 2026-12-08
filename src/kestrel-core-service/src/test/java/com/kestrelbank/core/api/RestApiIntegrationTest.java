@@ -194,6 +194,15 @@ class RestApiIntegrationTest {
         assertError(call(HttpMethod.POST, "/account", cheque), 400, "Account type CHEQUE is not supported.");
         assertError(call(HttpMethod.POST, "/account", with(cheque, "customerNumber", "999")), 404,
                 "Customer number 999 cannot be found.");
+        assertError(call(HttpMethod.POST, "/account", with(cheque, "accountType", "CURRENTPLUS")), 400,
+                "Account type CURRENTPLUS is not supported.");
+        assertError(call(HttpMethod.POST, "/account", with(with(cheque, "accountType", "SAVING"), "overdraft", -1)),
+                400, "Overdraft limit cannot be less than zero.");
+        assertError(call(HttpMethod.POST, "/account", with(with(cheque, "accountType", "SAVING"), "interestRate",
+                -1)), 400, "Interest rate cannot be greater than 9999.99%.");
+        assertError(call(HttpMethod.POST, "/account", with(with(cheque, "accountType", "SAVING"), "interestRate",
+                new java.math.BigDecimal("1E-99999999"))), 400,
+                "Interest rate cannot have more than 2 decimal places. 1E-99999999");
     }
 
     @Test
