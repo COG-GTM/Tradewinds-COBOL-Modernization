@@ -13,6 +13,7 @@ import copy
 import glob
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -66,7 +67,12 @@ def norm(v):
 def snapshot(path):
     db = sqlite3.connect(path)
     # COBOL may store non-UTF-8 (Latin-1) bytes in TEXT columns
-    db.text_factory = lambda b: b.decode('utf-8') if b.isascii() else b.decode('latin-1')
+    def text(b):
+        try:
+            return b.decode('utf-8')
+        except UnicodeDecodeError:
+            return b.decode('latin-1')
+    db.text_factory = text
     snap = {}
     for t in TABLES:
         cur = db.execute('SELECT * FROM %s ORDER BY rowid' % t)
@@ -224,6 +230,8 @@ def main():
         out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ROOT, 'baseline', 'transcripts')
         cases = json.load(open(sys.argv[2]))
         for c in cases:
+            if not all(re.fullmatch(r'[A-Za-z0-9_-]+', str(c[k])) for k in ('program', 'case')):
+                sys.exit('invalid program/case name in %r' % {k: c[k] for k in ('program', 'case')})
             t = run_case(c)
             d = os.path.join(out, c['program'])
             os.makedirs(d, exist_ok=True)
