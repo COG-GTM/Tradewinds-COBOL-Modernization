@@ -1,0 +1,176 @@
+{
+  "program": "INQACCCU",
+  "flow": "REST customer accounts",
+  "case": "rest-customer-1",
+  "description": "REST GET /account/retrieveByCustomerNumber/1: List accounts of customer 1 (4 accounts)",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/INQACCCU/customer-1.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "GET",
+    "path": "/account/retrieveByCustomerNumber/1",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "customerNumber": "0000000001",
+      "numberOfAccounts": 4,
+      "accounts": [
+        {
+          "sortCode": "987654",
+          "id": "00000001",
+          "customerNumber": "0000000001",
+          "accountType": "ISA",
+          "availableBalance": 623375.58,
+          "actualBalance": 623375.58,
+          "interestRate": 2.1,
+          "overdraft": 0,
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
+        },
+        {
+          "sortCode": "987654",
+          "id": "00000002",
+          "customerNumber": "0000000001",
+          "accountType": "SAVING",
+          "availableBalance": 329286.06,
+          "actualBalance": 329286.06,
+          "interestRate": 1.75,
+          "overdraft": 0,
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
+        },
+        {
+          "sortCode": "987654",
+          "id": "00000003",
+          "customerNumber": "0000000001",
+          "accountType": "CURRENT",
+          "availableBalance": 510249.31,
+          "actualBalance": 510249.31,
+          "interestRate": 0.0,
+          "overdraft": 100,
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
+        },
+        {
+          "sortCode": "987654",
+          "id": "00000004",
+          "customerNumber": "0000000001",
+          "accountType": "LOAN",
+          "availableBalance": -593243.54,
+          "actualBalance": -593243.54,
+          "interestRate": 17.9,
+          "overdraft": 0,
+          "lastStatementDate": "2021-07-01",
+          "nextStatementDate": "2021-08-01",
+          "dateOpened": "1967-10-21"
+        }
+      ]
+    },
+    "program_commarea": {
+      "NUMBER-OF-ACCOUNTS": 4,
+      "CUSTOMER-NUMBER": 1,
+      "COMM-SUCCESS": "Y",
+      "COMM-FAIL-CODE": "0",
+      "CUSTOMER-FOUND": "Y",
+      "COMM-PCB-POINTER": null,
+      "ACCOUNT-DETAILS": [
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000001",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 1,
+          "COMM-ACC-TYPE": "ISA",
+          "COMM-INT-RATE": 2.1,
+          "COMM-OPENED": 21101967,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": 623375.58,
+          "COMM-ACTUAL-BAL": 623375.58
+        },
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000001",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 2,
+          "COMM-ACC-TYPE": "SAVING",
+          "COMM-INT-RATE": 1.75,
+          "COMM-OPENED": 21101967,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": 329286.06,
+          "COMM-ACTUAL-BAL": 329286.06
+        },
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000001",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 3,
+          "COMM-ACC-TYPE": "CURRENT",
+          "COMM-INT-RATE": 0.0,
+          "COMM-OPENED": 21101967,
+          "COMM-OVERDRAFT": 100,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": 510249.31,
+          "COMM-ACTUAL-BAL": 510249.31
+        },
+        {
+          "COMM-EYE": "ACCT",
+          "COMM-CUSTNO": "0000000001",
+          "COMM-SCODE": "987654",
+          "COMM-ACCNO": 4,
+          "COMM-ACC-TYPE": "LOAN",
+          "COMM-INT-RATE": 17.9,
+          "COMM-OPENED": 21101967,
+          "COMM-OVERDRAFT": 0,
+          "COMM-LAST-STMT-DT": 1072021,
+          "COMM-NEXT-STMT-DT": 1082021,
+          "COMM-AVAIL-BAL": -593243.54,
+          "COMM-ACTUAL-BAL": -593243.54
+        }
+      ]
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "LINK",
+      "INQCUST",
+      "269"
+    ]
+  ]
+}

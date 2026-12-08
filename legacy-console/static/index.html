@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kestrel Bank — Legacy Core (COBOL / CICS)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/console.css">
+</head>
+<body>
+<header class="brand">
+  <div class="brand-mark" aria-hidden="true">K</div>
+  <div class="brand-text">
+    <div class="brand-name">Kestrel Bank</div>
+    <div class="brand-sub">Kestrel Financial Group · Legacy Core (COBOL / CICS) · BEFORE</div>
+  </div>
+  <div class="brand-meta" id="meta">GnuCOBOL harness</div>
+</header>
+
+<main class="terminal" id="terminal">
+  <pre class="line hdr" id="hdr">KESTREL BANK - LEGACY CORE (COBOL / CICS)</pre>
+  <pre class="line dim" id="sub"></pre>
+
+  <nav class="menu" id="menu">
+    <button data-tab="customer" id="pf1" class="pf active">PF1 Customer</button>
+    <button data-tab="account" id="pf2" class="pf">PF2 Account</button>
+    <button data-tab="transfer" id="pf3" class="pf">PF3 Transfer</button>
+    <button data-tab="dbcr" id="pf4" class="pf">PF4 Debit/Credit</button>
+    <button id="pf5" class="pf warn">PF5 Reset seed</button>
+    <label class="pf toggle"><input type="checkbox" id="bms" checked> PF6 BMS 3270 screen</label>
+  </nav>
+
+  <form class="panel" data-form="customer" id="form-customer">
+    <pre class="line">CUSTOMER LOOKUP           INQCUST + INQACCCU  (EXEC CICS LINK)</pre>
+    <label class="field">CUSTOMER NUMBER ===> <input id="customer-number" name="customer" inputmode="numeric" autocomplete="off"></label>
+    <button type="submit" id="customer-submit" class="enter">ENTER</button>
+  </form>
+
+  <form class="panel hidden" data-form="account" id="form-account">
+    <pre class="line">ACCOUNT VIEW              INQACC  (EXEC CICS LINK)</pre>
+    <label class="field">ACCOUNT NUMBER  ===> <input id="account-number" name="account" inputmode="numeric" autocomplete="off"></label>
+    <button type="submit" id="account-submit" class="enter">ENTER</button>
+  </form>
+
+  <form class="panel hidden" data-form="transfer" id="form-transfer">
+    <pre class="line">TRANSFER FUNDS            XFRFUN  (EXEC CICS LINK), balances via INQACC</pre>
+    <label class="field">FROM ACCOUNT    ===> <input id="transfer-from" name="from" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">TO ACCOUNT      ===> <input id="transfer-to" name="to" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">AMOUNT          ===> <input id="transfer-amount" name="amount" autocomplete="off"></label>
+    <button type="submit" id="transfer-submit" class="enter">ENTER</button>
+  </form>
+
+  <form class="panel hidden" data-form="dbcr" id="form-dbcr">
+    <pre class="line">DEBIT / CREDIT            DBCRFUN  (EXEC CICS LINK)   -amount = debit, +amount = credit</pre>
+    <label class="field">ACCOUNT NUMBER  ===> <input id="dbcr-account" name="account" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">AMOUNT          ===> <input id="dbcr-amount" name="amount" autocomplete="off"></label>
+    <label class="field">ORIGIN          ===> <select id="dbcr-origin" name="origin"><option value="teller">TELLER (FACILTYPE 0)</option><option value="payment">PAYMENT API (FACILTYPE 496)</option></select></label>
+    <button type="submit" id="dbcr-submit" class="enter">ENTER</button>
+  </form>
+
+  <pre class="line msg" id="message">READY. ENTER A CUSTOMER NUMBER AND PRESS ENTER.</pre>
+  <section id="results"></section>
+
+  <pre class="line pfbar">PF1=Customer  PF2=Account  PF3=Transfer  PF4=Debit/Credit  PF5=Reset  PF6=BMS</pre>
+  <pre class="line dim" id="statusline"></pre>
+</main>
+<script src="/console.js"></script>
+</body>
+</html>
