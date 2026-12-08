@@ -10,7 +10,7 @@ module (not part of the root pom).
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 PATH=$JAVA_HOME/bin:$PATH
 mvn -B test                         # H2 (default profile `h2`)
-docker run -d --name kestrel-pg -e POSTGRES_PASSWORD=kestrel -e POSTGRES_DB=kestrel -p 5434:5432 postgres:16
+docker run -d --name kestrel-pg -e POSTGRES_PASSWORD=kestrel -e POSTGRES_DB=kestrel -p 127.0.0.1:5434:5432 postgres:16
 mvn -B test -Pkestrel-postgres      # same tests on PostgreSQL 16
 ```
 
@@ -103,7 +103,9 @@ parity/run-parity.sh                              # every transcript, H2 and Pos
 
 The script builds the legacy harness and this jar, replays each transcript through the
 GnuCOBOL harness, runs the same input through `ParityRunner` (`--kestrel.parity.cases`)
-on a freshly migrated and re-seeded database per case, and compares `commarea_out`,
+on a freshly migrated and re-seeded database per case (always its own `KESTREL_PARITY`
+schema: in-memory H2, or `KESTREL_PARITY_PG_URL`, default `jdbc:postgresql://localhost:5434/kestrel`,
+never `KESTREL_DB_URL`, because parity cleans that schema), and compares `commarea_out`,
 `abend`, `db_delta` and `trace` strictly. Results go to `parity/results/*.json` and the
 Kestrel-branded report `parity/report/fsdemo4-parity-report.html`. Statuses: MATCH,
 DIFF, NOT-PORTED (no Java program or no executor for the mode; never a match), ERROR
