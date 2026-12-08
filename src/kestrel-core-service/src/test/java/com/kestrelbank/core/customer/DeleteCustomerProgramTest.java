@@ -1,6 +1,7 @@
 package com.kestrelbank.core.customer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.kestrelbank.core.cics.CicsTaskRunner;
 import com.kestrelbank.core.cics.CicsTaskRunner.TaskOutcome;
@@ -8,9 +9,13 @@ import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.data.SeedLoader;
+import com.kestrelbank.core.support.EnqueueManager;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +39,9 @@ class DeleteCustomerProgramTest {
 
     @Autowired
     AccountRepository accounts;
+
+    @Autowired
+    EnqueueManager enqueues;
 
     @AfterEach
     void reseed() {
@@ -74,6 +82,26 @@ class DeleteCustomerProgramTest {
         assertThat(oda.get("PROCTRAN_DESC")).isEqualTo("0000000009ISA     0107202101082021DELETE");
         assertThat((BigDecimal) oda.get("PROCTRAN_AMOUNT")).isEqualByComparingTo("77897.10");
         assertThat(oda.get("PROCTRAN_REF")).isEqualTo("000000000100");
+    }
+
+    @Test
+    void deleteCustomerTakesThePaymentAccountEnqBeforeReadingTheClosingBalance() throws Exception {
+        String lock = "ACCOUNT-987654-00000026";
+        enqueues.acquire(lock);
+        CompletableFuture<TaskOutcome> deletion;
+        try {
+            deletion = CompletableFuture.supplyAsync(() -> delete("0000000009"));
+            assertThatThrownBy(() -> deletion.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+            jdbc.update("UPDATE ACCOUNT SET ACCOUNT_ACTUAL_BALANCE = ACCOUNT_ACTUAL_BALANCE + 100.00 "
+                    + "WHERE ACCOUNT_SORTCODE = '987654' AND ACCOUNT_NUMBER = '00000026'");
+        } finally {
+            enqueues.release(lock);
+        }
+
+        assertThat(deletion.get(10, TimeUnit.SECONDS).result().commarea().getString("COMM-DEL-SUCCESS"))
+                .isEqualTo("Y");
+        assertThat(jdbc.queryForObject("SELECT PROCTRAN_AMOUNT FROM PROCTRAN WHERE PROCTRAN_TYPE = 'ODA'",
+                BigDecimal.class)).isEqualByComparingTo("77997.10");
     }
 
     @Test

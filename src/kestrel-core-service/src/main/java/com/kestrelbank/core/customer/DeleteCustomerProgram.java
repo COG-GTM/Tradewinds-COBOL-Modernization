@@ -92,6 +92,9 @@ public class DeleteCustomerProgram implements CicsProgram {
 
     /** DELACC: delete one account and write its ODA PROCTRAN row (a missing account is skipped). */
     private void deleteAccount(String accountNumber, TaskContext task) {
+        // Same per-account ENQ as the payment programs, so a concurrent payment cannot change the balance
+        // between this SELECT and the DELETE (held until the end of the task).
+        task.enq("ACCOUNT-" + SortCode.VALUE + "-" + accountNumber);
         Optional<Account> found = accounts.find(SortCode.VALUE, accountNumber);
         if (found.isEmpty() || accounts.delete(SortCode.VALUE, accountNumber) != 1) {
             return;
