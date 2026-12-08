@@ -42,8 +42,13 @@ public class DeleteAccountProgram implements CicsProgram {
     @Override
     public ProgramResult execute(ProgramRequest request) {
         Commarea commarea = request.commarea();
-        Optional<Account> found = accounts.find(SortCode.VALUE,
-                String.format(Locale.ROOT, "%08d", commarea.getNumber("DELACC-ACCNO").longValue()));
+        Optional<Account> found;
+        try {
+            found = accounts.find(SortCode.VALUE,
+                    String.format(Locale.ROOT, "%08d", commarea.getNumber("DELACC-ACCNO").longValue()));
+        } catch (DataAccessException e) {
+            throw new CicsAbend("HRAC", request.task().currentProgram());
+        }
         if (found.isEmpty()) {
             commarea.set("N", "DELACC-DEL-SUCCESS").set("1", "DELACC-DEL-FAIL-CD");
             return new ProgramResult(commarea, null);

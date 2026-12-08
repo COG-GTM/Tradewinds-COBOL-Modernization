@@ -11,6 +11,7 @@ import com.kestrelbank.core.support.SortCode;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -41,15 +42,20 @@ public class InquireAccountProgram implements CicsProgram {
         Commarea commarea = request.commarea();
         long accountNumber = commarea.getNumber("INQACC-ACCNO").longValue();
         Optional<Account> account;
-        if (accountNumber == 99_999_999L) {
-            List<String> last = jdbc.queryForList("SELECT MAX(ACCOUNT_NUMBER) FROM ACCOUNT WHERE ACCOUNT_SORTCODE = ?",
-                    String.class, SortCode.VALUE);
-            if (last.isEmpty() || last.get(0) == null) {
-                throw new CicsAbend("HNCS", request.task().currentProgram());
+        try {
+            if (accountNumber == 99_999_999L) {
+                List<String> last = jdbc.queryForList(
+                        "SELECT MAX(ACCOUNT_NUMBER) FROM ACCOUNT WHERE ACCOUNT_SORTCODE = ?", String.class,
+                        SortCode.VALUE);
+                if (last.isEmpty() || last.get(0) == null) {
+                    throw new CicsAbend("HNCS", request.task().currentProgram());
+                }
+                account = accounts.find(SortCode.VALUE, last.get(0).stripTrailing());
+            } else {
+                account = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", accountNumber));
             }
-            account = accounts.find(SortCode.VALUE, last.get(0).stripTrailing());
-        } else {
-            account = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", accountNumber));
+        } catch (DataAccessException e) {
+            throw new CicsAbend("HRAC", request.task().currentProgram());
         }
         if (account.isEmpty() || account.get().type() == null || account.get().type().isBlank()) {
             commarea.set("N", "INQACC-SUCCESS");

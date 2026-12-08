@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doThrow;
 
 import com.kestrelbank.core.cics.CicsTaskRunner.TaskOutcome;
 import com.kestrelbank.core.cics.Commarea;
+import com.kestrelbank.core.cics.ProgramResult;
 import com.kestrelbank.core.data.AccountRepository;
 import java.math.BigDecimal;
 import java.util.List;
@@ -57,5 +58,25 @@ class AccountQueryFailureTest extends AccountProgramTestSupport {
                 .set(BigDecimal.ONE, "COMM-ACTUAL-BAL");
 
         assertThat(runner.run("UPDACC", in).result().commarea().asMap()).containsEntry("COMM-SUCCESS", "N");
+    }
+
+    @Test
+    void inquireAccountReadFailureAbendsHrac() {
+        doThrow(new DataAccessResourceFailureException("select failed")).when(failingAccounts)
+                .find(anyString(), anyString());
+
+        assertThat(runner.run("INQACC", new Commarea().set(1L, "INQACC-ACCNO")).result().abend())
+                .isEqualTo(new ProgramResult.Abend("HRAC", "INQACC"));
+    }
+
+    @Test
+    void deleteAccountReadFailureAbendsHrac() {
+        doThrow(new DataAccessResourceFailureException("select failed")).when(failingAccounts)
+                .find(anyString(), anyString());
+
+        assertThat(runner.run("DELACC", new Commarea().set(1L, "DELACC-ACCNO")).result().abend())
+                .isEqualTo(new ProgramResult.Abend("HRAC", "DELACC"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ACCOUNT WHERE ACCOUNT_NUMBER = '00000001'",
+                Integer.class)).isEqualTo(1);
     }
 }
