@@ -22,7 +22,7 @@ public class TransferScreen extends ScreenProgram {
     void converse(Terminal t) {
         BmsMap map = new BmsMap("BNK1TF", "BNK1TFM", "COMPANY", 61, "FACCNO", 8, "TACCNO", 8, "AMT", 13,
                 "FACCNO2", 8, "TACCNO2", 8, "FSORTC", 6, "TSORTC", 6, "FACTBAL", 14, "TACTBAL", 14, "FAVBAL", 14,
-                "TAVBAL", 14, "MESSAGE", 79, "DUMMY", 4);
+                "TAVBAL", 14, "MESSAGE", 79, "DUMMY", 1);
         if (t.calen == 0) {
             map.clear();
             t.send(map, "ERASE", "FREEKB");
