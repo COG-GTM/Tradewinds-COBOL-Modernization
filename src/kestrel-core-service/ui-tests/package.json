@@ -1,0 +1,11 @@
+{
+  "name": "kestrel-ui-tests",
+  "private": true,
+  "description": "Playwright smoke test for the Kestrel Bank UI served by kestrel-core-service",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.48.2"
+  }
+}
