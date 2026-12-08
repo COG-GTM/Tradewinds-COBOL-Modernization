@@ -28,6 +28,12 @@ public final class TaskClock {
         return LocalDateTime.ofInstant(now(), ZoneOffset.UTC);
     }
 
+    /** COBOL {@code FUNCTION CURRENT-DATE}: pinned to task start (COB_CURRENT_DATE), unaffected by DELAY. */
+    public LocalDateTime currentDate() {
+        return LocalDateTime.ofInstant(start, ZoneOffset.UTC);
+    }
+
+    /** {@code ASKTIME}/{@code FORMATTIME} date: includes virtual DELAY time. */
     public LocalDate today() {
         return localNow().toLocalDate();
     }
