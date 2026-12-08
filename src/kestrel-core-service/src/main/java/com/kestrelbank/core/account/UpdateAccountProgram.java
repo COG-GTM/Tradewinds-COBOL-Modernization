@@ -53,8 +53,9 @@ public class UpdateAccountProgram implements CicsProgram {
             return new ProgramResult(commarea, null);
         }
         Account a = found.get();
-        Account updated = new Account(a.eyecatcher(), a.customerNumber(), a.sortcode(), a.number(), type,
-                commarea.getNumber("COMM-INT-RATE"), a.opened(), commarea.getNumber("COMM-OVERDRAFT").intValue(),
+        Account updated = new Account(a.eyecatcher(), a.customerNumber(), a.sortcode(), a.number(),
+                type.stripTrailing(), commarea.getNumber("COMM-INT-RATE"), a.opened(),
+                commarea.getNumber("COMM-OVERDRAFT").intValue(),
                 a.lastStatement(), a.nextStatement(), a.availableBalance(), a.actualBalance());
         int rows;
         try {

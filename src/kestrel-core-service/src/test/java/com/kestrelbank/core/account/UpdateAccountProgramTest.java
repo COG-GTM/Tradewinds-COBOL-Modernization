@@ -83,4 +83,12 @@ class UpdateAccountProgramTest extends AccountProgramTestSupport {
 
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM PROCTRAN", Long.class)).isEqualTo(before);
     }
+
+    @Test
+    void updateAccountReturnsTypeWithoutTrailingPadding() {
+        Map<String, Object> out = runner.run("UPDACC", request(1L, "LOAN    ")).result().commarea().asMap();
+
+        assertThat(out).containsEntry("COMM-SUCCESS", "Y").containsEntry("COMM-ACC-TYPE", "LOAN");
+        assertThat(accounts.find("987654", "00000001").orElseThrow().type()).isEqualTo("LOAN");
+    }
 }
