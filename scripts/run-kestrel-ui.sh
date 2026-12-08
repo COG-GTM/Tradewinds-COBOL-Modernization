@@ -16,6 +16,7 @@ JAR="$ROOT/src/kestrel-core-service/target/kestrel-core-service.jar"
 
 case "$DB" in
   h2)
+    unset KESTREL_DB_URL KESTREL_DB_USER KESTREL_DB_PASSWORD
     exec "$JAVA_HOME/bin/java" -jar "$JAR" --spring.profiles.active=h2 --server.port="$PORT" --server.address=127.0.0.1
     ;;
   postgres)

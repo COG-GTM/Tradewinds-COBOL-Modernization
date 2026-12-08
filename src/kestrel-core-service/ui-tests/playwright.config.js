@@ -18,7 +18,7 @@ module.exports = defineConfig({
     launchOptions: process.env.KESTREL_CHROME ? { executablePath: process.env.KESTREL_CHROME } : {},
   },
   webServer: process.env.KESTREL_UI_URL ? undefined : {
-    command: `"${javaHome}/bin/java" -jar "${jar}" --server.port=${port} --server.address=127.0.0.1`,
+    command: `env -u KESTREL_DB_URL -u KESTREL_DB_USER -u KESTREL_DB_PASSWORD "${javaHome}/bin/java" -jar "${jar}" --server.port=${port} --server.address=127.0.0.1`,
     url: `${baseURL}/sortCode`,
     timeout: 120_000,
     reuseExistingServer: false,
