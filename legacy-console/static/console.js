@@ -43,7 +43,7 @@
   function accountsTable(details) {
     if (!details || !details.length) return '<pre class="line fieldlist">NO ACCOUNTS</pre>';
     const rows = details.map((a) =>
-      '<tr><td><a class="acclink" data-acc="' + a['COMM-ACCNO'] + '" id="acc-' + a['COMM-ACCNO'] + '">' +
+      '<tr><td><a href="#" class="acclink" data-acc="' + a['COMM-ACCNO'] + '" id="acc-' + a['COMM-ACCNO'] + '">' +
       String(a['COMM-ACCNO']).padStart(8, '0') + '</a></td><td>' + esc(a['COMM-ACC-TYPE']) + '</td><td class="num">' +
       money(a['COMM-AVAIL-BAL']) + '</td><td class="num">' + money(a['COMM-ACTUAL-BAL']) + '</td><td class="num">' +
       a['COMM-OVERDRAFT'] + '</td></tr>').join('');
@@ -155,6 +155,7 @@
     if (first) first.focus();
     msg.className = 'line msg';
     msg.textContent = PROMPTS[tab];
+    results.innerHTML = '';
   }
 
   document.querySelectorAll('.menu .pf[data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -170,6 +171,7 @@
   results.addEventListener('click', (e) => {
     const a = e.target.closest('a.acclink');
     if (!a) return;
+    e.preventDefault();
     showTab('account');
     $('account-number').value = String(a.dataset.acc).padStart(8, '0');
     call('account', { account: a.dataset.acc, bms: $('bms').checked });

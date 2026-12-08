@@ -43,6 +43,7 @@ table.acc td, table.acc th { padding: 1px 10px 1px 0; text-align: left; font-wei
 table.acc th { color: var(--turq); }
 table.acc td.num { text-align: right; }
 a.acclink { color: var(--g-bright); text-decoration: underline; cursor: pointer; }
+a.acclink:focus-visible { outline: 1px solid var(--g-bright); background: #0f3; color: #000; }
 .screen { display: grid; grid-template-columns: repeat(80, 1ch); grid-template-rows: repeat(24, 1.25em);
           width: calc(80ch + 12px); border: 1px solid var(--g-dim); padding: 6px; margin: 6px 0 0 2ch; background: #000;
           font-size: 13px; line-height: 1.25em; }
