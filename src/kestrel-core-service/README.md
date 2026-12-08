@@ -49,8 +49,9 @@ record ProgramResult(Commarea commarea, Abend abend) // abend = {code, program} 
 | `EXEC CICS ABEND ABCODE(x)` | `throw new CicsAbend(x, task.currentProgram())` |
 | `EXEC CICS SYNCPOINT` / `SYNCPOINT ROLLBACK` | `task.syncpoint()` / `task.rollback()` |
 | `EXEC CICS ENQ` / `DEQ RESOURCE(r)` | `task.enq(r)` / `task.deq(r)` (released at syncpoint, rollback, task end) |
-| `ASKTIME`/`FORMATTIME`/`FUNCTION CURRENT-DATE` (pinned), `DELAY` | `task.clock()` (`TaskClock`: fixed instant + virtual delay) |
-| `FUNCTION RANDOM(n)` / `FUNCTION RANDOM` | `task.random().random(n)` / `.random()` = `new Random(seed + n).nextDouble()` |
+| `ASKTIME`/`FORMATTIME`, `DELAY` | `task.clock()` `now()`/`today()` (`TaskClock`: fixed instant + virtual delay) |
+| `FUNCTION CURRENT-DATE` | `task.clock().currentDate()` (pinned to task start, whole seconds, unaffected by DELAY) |
+| `FUNCTION RANDOM(n)` / `FUNCTION RANDOM` | `task.random().random(n)` / `.random()`: `BigDecimal` = `new Random(seed + n).nextDouble()` truncated to 9 decimals (runtime `rnd_out`) |
 | `EIBTASKN` | `task.taskNumber()` |
 | CONTROL rows / customer control record | `ControlRecords` (`number`, `increment`, `setNumber`, ...) |
 | DB2 `INSERT INTO PROCTRAN` | `ProcTranWriter.write(task.clock(), ...)` |
