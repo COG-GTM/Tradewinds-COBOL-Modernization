@@ -15,6 +15,7 @@ import com.kestrelbank.core.support.SortCode;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -60,7 +61,7 @@ public class DeleteCustomerProgram implements CicsProgram {
             c.set(inq.commarea().getString("INQCUST-INQ-FAIL-CD"), "COMM-DEL-FAIL-CD");
             return new ProgramResult(c, null);
         }
-        String key = "%010d".formatted(custno.longValue());
+        String key = String.format(Locale.ROOT, "%010d", custno.longValue());
         for (Account account : customerAccounts(key, task)) {
             task.event("LINK", "DELACC", "126");
             deleteAccount(account.number(), task);
@@ -96,10 +97,10 @@ public class DeleteCustomerProgram implements CicsProgram {
             return;
         }
         Account a = found.get();
-        String description = "%-10s%-8s%s%sDELETE".formatted(a.customerNumber(), a.type(),
+        String description = String.format(Locale.ROOT, "%-10s%-8s%s%sDELETE", a.customerNumber(), a.type(),
                 a.lastStatement() == null ? "00000000" : a.lastStatement().format(DDMMYYYY),
                 a.nextStatement() == null ? "00000000" : a.nextStatement().format(DDMMYYYY));
-        procTran.write(task.clock(), SortCode.VALUE, a.number(), "%012d".formatted(task.taskNumber()), "ODA",
+        procTran.write(task.clock(), SortCode.VALUE, a.number(), String.format(Locale.ROOT, "%012d", task.taskNumber()), "ODA",
                 description, a.actualBalance());
     }
 
@@ -125,7 +126,7 @@ public class DeleteCustomerProgram implements CicsProgram {
         if (customers.delete(SortCode.VALUE, key) != 1) {
             throw new CicsAbend("WPV7", task.currentProgram());
         }
-        procTran.write(task.clock(), SortCode.VALUE, "00000000", "%012d".formatted(task.taskNumber()), "ODC",
+        procTran.write(task.clock(), SortCode.VALUE, "00000000", String.format(Locale.ROOT, "%012d", task.taskNumber()), "ODC",
                 CustomerRules.customerProcTranDescription(customer.sortcode(), customer.number(), customer.name(),
                         dob),
                 BigDecimal.ZERO);

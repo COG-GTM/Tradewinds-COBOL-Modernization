@@ -2,6 +2,7 @@ package com.kestrelbank.core.customer;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Set;
 
 /** Field rules shared by the customer programs (title list, DDMMYYYY dates, PROCTRAN descriptions). */
@@ -43,8 +44,8 @@ final class CustomerRules {
      * characters of the name and the date of birth as DD/MM/YYYY.
      */
     static String customerProcTranDescription(String sortcode, String number, String name, long dob) {
-        String d = "%08d".formatted(dob);
-        return "%-6s%-10s%-14.14s%s/%s/%s".formatted(sortcode, number, name, d.substring(0, 2), d.substring(2, 4),
+        String d = String.format(Locale.ROOT, "%08d", dob);
+        return String.format(Locale.ROOT, "%-6s%-10s%-14.14s%s/%s/%s", sortcode, number, name, d.substring(0, 2), d.substring(2, 4),
                 d.substring(4, 8));
     }
 }

@@ -71,7 +71,7 @@ public class CreateCustomerProgram implements CicsProgram {
         // UPD-NCS / GET-LAST-CUSTOMER-VSAM: the last-customer counter is bumped before the WRITE.
         long number = control.increment(CUSTOMER_LAST);
         c.set(number, "COMM-KEY", "COMM-NUMBER");
-        String key = "%010d".formatted(number);
+        String key = String.format(Locale.ROOT, "%010d", number);
         if (customers.find(SortCode.VALUE, key).isPresent()) {
             task.deq(counter);
             return fail(c, "1");
@@ -83,7 +83,7 @@ public class CreateCustomerProgram implements CicsProgram {
                 CustomerRules.fromDdmmyyyy(c.getNumber("COMM-CS-REVIEW-DATE").longValue())));
         control.increment(CUSTOMER_COUNT);
         control.setNumber(CUSTOMER_LAST, number);
-        procTran.write(task.clock(), SortCode.VALUE, "00000000", "%012d".formatted(task.taskNumber()), "OCC",
+        procTran.write(task.clock(), SortCode.VALUE, "00000000", String.format(Locale.ROOT, "%012d", task.taskNumber()), "OCC",
                 CustomerRules.customerProcTranDescription(SortCode.VALUE, key, c.getString("COMM-NAME"), dob),
                 BigDecimal.ZERO);
         task.deq(counter);
@@ -112,7 +112,7 @@ public class CreateCustomerProgram implements CicsProgram {
         List<Child> children = new ArrayList<>();
         for (int agency = 1; agency <= AGENCIES; agency++) {
             Commarea container = Commarea.copyOf(c.asMap());
-            String token = "CHILDTKN%08d".formatted(agency);
+            String token = String.format(Locale.ROOT, "CHILDTKN%08d", agency);
             task.event("RUN_TRANSID", "OCR" + agency, CHANNEL, token);
             Duration took = CreditAgency.run(agency, container, task);
             task.event("CHILD_DONE", token, "CRDTAGY" + agency,
