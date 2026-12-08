@@ -49,9 +49,10 @@ record ProgramResult(Commarea commarea, Abend abend) // abend = {code, program} 
 | `EXEC CICS ABEND ABCODE(x)` | `throw new CicsAbend(x, task.currentProgram())` |
 | `EXEC CICS SYNCPOINT` / `SYNCPOINT ROLLBACK` | `task.syncpoint()` / `task.rollback()` |
 | `EXEC CICS ENQ` / `DEQ RESOURCE(r)` | `task.enq(r)` / `task.deq(r)` (released at syncpoint, rollback, task end) |
-| `ASKTIME`/`FORMATTIME`, `DELAY` | `task.clock()` `now()`/`today()` (`TaskClock`: fixed instant + virtual delay) |
+| `ASKTIME`/`FORMATTIME` | `task.clock().now()` / `today()` (`TaskClock`: fixed instant + virtual delay) |
+| `EXEC CICS DELAY` | `task.clock().delay(duration)` (advances virtual time, never sleeps) |
 | `FUNCTION CURRENT-DATE` | `task.clock().currentDate()` (pinned to task start, whole seconds, unaffected by DELAY) |
-| `FUNCTION RANDOM(n)` / `FUNCTION RANDOM` | `task.random().random(n)` / `.random()`: `BigDecimal` = `new Random(seed + n).nextDouble()` truncated to 9 decimals (runtime `rnd_out`) |
+| `FUNCTION RANDOM(n)` / `FUNCTION RANDOM` | `task.random().random(n)` reseeds with `new Random(seed + n)`; `.random()` continues the current sequence (seeded with `seed` at task start). Both return the next `nextDouble()` as a `BigDecimal` truncated to 9 decimals (runtime `rnd_out`) |
 | `EIBTASKN` | `task.taskNumber()` |
 | CONTROL rows / customer control record | `ControlRecords` (`number`, `increment`, `setNumber`, ...) |
 | DB2 `INSERT INTO PROCTRAN` | `ProcTranWriter.write(task.clock(), ...)` |
