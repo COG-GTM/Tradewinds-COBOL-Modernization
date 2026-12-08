@@ -12,6 +12,7 @@
 import glob
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -35,6 +36,7 @@ def transcripts():
 class ConsoleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        subprocess.run([os.path.join(server.ROOT, 'legacy', 'ensure-build.sh')], check=True, stdout=sys.stderr)
         cls.tmp = tempfile.mkdtemp(prefix='kestrel-console-')
         server.DB = os.path.join(cls.tmp, 'console.db')
 
@@ -73,6 +75,13 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual((credit['success'], credit['commarea_out']['COMM-AV-BAL']), ('Y', 211172.75))
         server.reset({})
         self.assertEqual(server.account({'account': '7'})[0]['commarea_out']['INQACC-AVAIL-BAL'], 311740.02)
+
+    def test_last_customer_selector_lists_its_accounts(self):
+        server.reset({})
+        cust = server.customer({'customer': '9999999999'})
+        self.assertEqual(cust[0]['success'], 'Y')
+        self.assertEqual(cust[1]['commarea_out']['CUSTOMER-NUMBER'], cust[0]['commarea_out']['INQCUST-CUSTNO'])
+        self.assertEqual(cust[1]['commarea_out']['CUSTOMER-FOUND'], 'Y')
 
     def test_input_validation(self):
         for fn, body in ((server.customer, {'customer': 'abc'}), (server.account, {'account': '123456789'}),

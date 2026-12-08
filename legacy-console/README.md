@@ -11,6 +11,7 @@ so both consoles show the same numbers side by side.
 legacy-console/run.sh                 # builds legacy/ if needed, serves http://localhost:8090
 legacy-console/run.sh --port 9000     # other port
 legacy-console/run.sh --reset         # re-seed the database before starting
+HOST=0.0.0.0 legacy-console/run.sh    # listen on all interfaces (default 127.0.0.1; no auth, demo only)
 python3 legacy-console/test_console.py
 ```
 
@@ -30,7 +31,8 @@ Requirements: GnuCOBOL 3.1 (`cobc`), gcc, sqlite3, python3 (stdlib only — no p
 For every program executed the console shows: program name, invocation (`EXEC CICS LINK` or
 3270 terminal), the decoded output COMMAREA fields, the program's own success flag and fail code,
 the database changes (rows inserted / updated / deleted per table), and a collapsible raw view
-(raw COMMAREA bytes as returned by the program plus the full harness record).
+(the output COMMAREA re-encoded to bytes from the decoded fields with `legacy/tools/cobcopy.py`, plus
+the full harness record).
 
 Determinism matches the recorded baseline: the clock is pinned with
 `COB_CURRENT_DATE` / `CBSA_FIXED_TIME=2026-01-15T10:30:00Z`, `CBSA_RANDOM_SEED=42`,

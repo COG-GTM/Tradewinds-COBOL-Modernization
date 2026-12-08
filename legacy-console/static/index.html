@@ -31,28 +31,28 @@
 
   <form class="panel" data-form="customer" id="form-customer">
     <pre class="line">CUSTOMER LOOKUP           INQCUST + INQACCCU  (EXEC CICS LINK)</pre>
-    <label class="field">CUSTOMER NUMBER ===> <input id="customer-number" name="customer" maxlength="10" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">CUSTOMER NUMBER ===> <input id="customer-number" name="customer" inputmode="numeric" autocomplete="off"></label>
     <button type="submit" id="customer-submit" class="enter">ENTER</button>
   </form>
 
   <form class="panel hidden" data-form="account" id="form-account">
     <pre class="line">ACCOUNT VIEW              INQACC  (EXEC CICS LINK)</pre>
-    <label class="field">ACCOUNT NUMBER  ===> <input id="account-number" name="account" maxlength="8" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">ACCOUNT NUMBER  ===> <input id="account-number" name="account" inputmode="numeric" autocomplete="off"></label>
     <button type="submit" id="account-submit" class="enter">ENTER</button>
   </form>
 
   <form class="panel hidden" data-form="transfer" id="form-transfer">
     <pre class="line">TRANSFER FUNDS            XFRFUN  (EXEC CICS LINK), balances via INQACC</pre>
-    <label class="field">FROM ACCOUNT    ===> <input id="transfer-from" name="from" maxlength="8" inputmode="numeric" autocomplete="off"></label>
-    <label class="field">TO ACCOUNT      ===> <input id="transfer-to" name="to" maxlength="8" inputmode="numeric" autocomplete="off"></label>
-    <label class="field">AMOUNT          ===> <input id="transfer-amount" name="amount" maxlength="14" autocomplete="off"></label>
+    <label class="field">FROM ACCOUNT    ===> <input id="transfer-from" name="from" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">TO ACCOUNT      ===> <input id="transfer-to" name="to" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">AMOUNT          ===> <input id="transfer-amount" name="amount" autocomplete="off"></label>
     <button type="submit" id="transfer-submit" class="enter">ENTER</button>
   </form>
 
   <form class="panel hidden" data-form="dbcr" id="form-dbcr">
     <pre class="line">DEBIT / CREDIT            DBCRFUN  (EXEC CICS LINK)   -amount = debit, +amount = credit</pre>
-    <label class="field">ACCOUNT NUMBER  ===> <input id="dbcr-account" name="account" maxlength="8" inputmode="numeric" autocomplete="off"></label>
-    <label class="field">AMOUNT          ===> <input id="dbcr-amount" name="amount" maxlength="14" autocomplete="off"></label>
+    <label class="field">ACCOUNT NUMBER  ===> <input id="dbcr-account" name="account" inputmode="numeric" autocomplete="off"></label>
+    <label class="field">AMOUNT          ===> <input id="dbcr-amount" name="amount" autocomplete="off"></label>
     <label class="field">ORIGIN          ===> <select id="dbcr-origin" name="origin"><option value="teller">TELLER (FACILTYPE 0)</option><option value="payment">PAYMENT API (FACILTYPE 496)</option></select></label>
     <button type="submit" id="dbcr-submit" class="enter">ENTER</button>
   </form>

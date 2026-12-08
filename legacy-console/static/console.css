@@ -53,3 +53,4 @@ a.acclink:focus-visible { outline: 1px solid var(--g-bright); background: #0f3; 
 .c-PINK { color: var(--pink); } .c-DEFAULT { color: var(--g); }
 .screen .in { text-decoration: underline; color: var(--g-bright); }
 .pfbar { margin-top: 12px; color: var(--turq); }
+body.busy .pf, body.busy button { opacity: .5; pointer-events: none; }

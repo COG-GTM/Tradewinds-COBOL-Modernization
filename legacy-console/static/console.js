@@ -88,12 +88,12 @@
     }
     if (st.runtime_stderr) body += '<pre class="line bad">' + esc(st.runtime_stderr) + '</pre>';
     const raw = { program: st.program, mode: st.mode, env: st.env, commarea_in: st.commarea_in,
-      commarea_out: st.commarea_out, commarea_out_bytes: st.commarea_raw, abend: st.abend,
+      commarea_out: st.commarea_out, commarea_out_bytes_reencoded: st.commarea_raw, abend: st.abend,
       db_delta: st.db_delta, trace: st.trace };
     return '<div class="step" data-program="' + esc(st.program) + '" id="step-' + i + '">' +
       '<pre class="line"><span class="prog">PROGRAM: ' + esc(st.program) + label + '</span>   ' + MODE_LABEL[st.mode] +
       '   ' + rcLine(st) + '</pre>' + body +
-      '<details><summary>RAW COMMAREA / HARNESS OUTPUT</summary><pre>' + esc(JSON.stringify(raw, null, 2)) +
+      '<details><summary>RAW COMMAREA (RE-ENCODED) / HARNESS OUTPUT</summary><pre>' + esc(JSON.stringify(raw, null, 2)) +
       '</pre></details></div>';
   }
 
@@ -130,15 +130,29 @@
     $('meta').textContent = 'GnuCOBOL · CICS/DB2/VSAM stubs · ' + st.env.CBSA_FIXED_TIME;
   }
 
+  let busy = false;
+
   async function call(action, body) {
+    if (busy) return;
+    busy = true;
+    document.body.classList.add('busy');
     msg.className = 'line msg';
     msg.textContent = 'X SYSTEM - RUNNING ' + action.toUpperCase() + ' ...';
-    const res = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {}) });
-    const data = await res.json();
+    let res, data;
+    try {
+      res = await fetch('/api/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {}) });
+      data = await res.json();
+    } catch (err) {
+      res = { ok: false, status: 'NO RESPONSE' };
+      data = { errorMessage: 'NO RESPONSE FROM LEGACY CONSOLE (' + err.message + ')' };
+    } finally {
+      busy = false;
+      document.body.classList.remove('busy');
+    }
     if (!res.ok) {
       msg.className = 'line msg err';
-      msg.textContent = 'INPUT ERROR: ' + (data.errorMessage || res.status);
+      msg.textContent = (res.status === 400 ? 'INPUT ERROR: ' : 'SYSTEM ERROR: ') + (data.errorMessage || res.status);
       return;
     }
     const [text, bad] = summary(action, data.steps);
@@ -149,6 +163,7 @@
   }
 
   function showTab(tab) {
+    if (busy) return;
     document.querySelectorAll('.menu .pf[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('form.panel').forEach((f) => f.classList.toggle('hidden', f.dataset.form !== tab));
     const first = document.querySelector('form[data-form="' + tab + '"] input');

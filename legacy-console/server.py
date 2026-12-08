@@ -32,6 +32,7 @@ SUCCESS_FIELD = {'INQCUST': ('INQCUST-INQ-SUCCESS', 'INQCUST-INQ-FAIL-CD'),
                  'INQACC': ('INQACC-SUCCESS', None),
                  'XFRFUN': ('COMM-SUCCESS', 'COMM-FAIL-CODE'),
                  'DBCRFUN': ('COMM-SUCCESS', 'COMM-FAIL-CODE')}
+MAX_BODY = 64 * 1024
 TRANSID = {'BNK1DCS': 'ODCS', 'BNK1DAC': 'ODAC'}
 
 
@@ -121,8 +122,9 @@ def render_screen(events):
 
 def customer(body):
     custno = number(body, 'customer', 10)
-    steps = [run('INQCUST', {'INQCUST-SCODE': str(SORTCODE), 'INQCUST-CUSTNO': custno}, 'customer-lookup'),
-             run('INQACCCU', {'CUSTOMER-NUMBER': custno}, 'customer-accounts')]
+    steps = [run('INQCUST', {'INQCUST-SCODE': str(SORTCODE), 'INQCUST-CUSTNO': custno}, 'customer-lookup')]
+    found = steps[0]['commarea_out'].get('INQCUST-CUSTNO') if steps[0]['success'] == 'Y' else None
+    steps.append(run('INQACCCU', {'CUSTOMER-NUMBER': found or custno}, 'customer-accounts'))
     if body.get('bms'):
         steps.append(run('BNK1DCS', {'aid': 'ENTER', 'commarea': 'X', 'map_fields': {'CUSTNO': '%010d' % custno}},
                          'customer-screen', mode='term', transid=TRANSID['BNK1DCS']))
@@ -158,9 +160,9 @@ def dbcr(body):
 
 
 def reset(_body):
-    if os.path.exists(DB):
-        os.remove(DB)
-    harness.fresh_db(DB)
+    part = '%s.%d.tmp' % (DB, os.getpid())
+    harness.fresh_db(part)
+    os.replace(part, DB)
     return []
 
 
@@ -180,6 +182,7 @@ def status():
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30
     def _send(self, code, body, ctype='application/json'):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(code)
@@ -207,8 +210,13 @@ class Handler(BaseHTTPRequestHandler):
         name = self.path.split('?')[0].rsplit('/', 1)[-1]
         if not self.path.startswith('/api/') or name not in ACTIONS:
             return self._send(404, {'errorMessage': 'not found'})
+        if (self.headers.get('Content-Type') or '').split(';')[0].strip() != 'application/json':
+            return self._send(415, {'errorMessage': 'Content-Type must be application/json'})
+        length = int(self.headers.get('Content-Length') or 0)
+        if length > MAX_BODY:
+            return self._send(413, {'errorMessage': 'request body too large'})
         try:
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+            body = json.loads(self.rfile.read(length) or b'{}')
             if not isinstance(body, dict):
                 raise BadRequest('request body must be a JSON object')
             with LOCK:
@@ -216,16 +224,18 @@ class Handler(BaseHTTPRequestHandler):
                 st = status()
         except (BadRequest, ValueError) as e:
             return self._send(400, {'errorMessage': str(e)})
+        except Exception as e:  # e.g. harness subprocess timeout: answer instead of dropping the connection
+            return self._send(500, {'errorMessage': '%s: %s' % (type(e).__name__, e)})
         self._send(200, {'action': name, 'steps': steps, 'status': st})
 
     def log_message(self, fmt, *args):
-        sys.stderr.write('[legacy-console] %s\n' % (fmt % args))
+        sys.stderr.write('[legacy-console] %s\n' % (fmt % args).encode('unicode_escape').decode('ascii'))
 
 
 def main():
     global DB
     ap = argparse.ArgumentParser()
-    ap.add_argument('--host', default=os.environ.get('HOST', '0.0.0.0'))
+    ap.add_argument('--host', default=os.environ.get('HOST', '127.0.0.1'))
     ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', '8090')))
     ap.add_argument('--db', default=os.environ.get('LEGACY_CONSOLE_DB', os.path.join(HERE, 'data', 'kestrel-legacy.db')))
     ap.add_argument('--reset', action='store_true', help='re-seed the database before starting')
