@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -190,14 +191,18 @@ class DebitCreditProgramTest extends PaymentTestSupport {
     @Test
     void concurrentCreditsToSameAccountDoNotLoseBalanceUpdates() throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(4);
-        List<Future<TaskOutcome>> outcomes = new ArrayList<>();
-        for (int i = 0; i < 40; i++) {
-            outcomes.add(pool.submit(() -> run("DBCRFUN", pay(1, "1.00", TELLER))));
+        try {
+            List<Future<TaskOutcome>> outcomes = new ArrayList<>();
+            for (int i = 0; i < 40; i++) {
+                outcomes.add(pool.submit(() -> run("DBCRFUN", pay(1, "1.00", TELLER))));
+            }
+            for (Future<TaskOutcome> outcome : outcomes) {
+                assertThat(outcome.get().result().commarea().getString("COMM-SUCCESS")).isEqualTo("Y");
+            }
+        } finally {
+            pool.shutdownNow();
+            pool.awaitTermination(30, TimeUnit.SECONDS);
         }
-        for (Future<TaskOutcome> outcome : outcomes) {
-            assertThat(outcome.get().result().commarea().getString("COMM-SUCCESS")).isEqualTo("Y");
-        }
-        pool.shutdown();
 
         assertThat(account(1).availableBalance()).isEqualByComparingTo("623415.58");
         assertThat(newProcTranRows()).hasSize(40);
