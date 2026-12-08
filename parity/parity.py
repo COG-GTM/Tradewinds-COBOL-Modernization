@@ -202,7 +202,8 @@ display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 header h1{font-size:20px;margin:0}header p{margin:2px 0 0;opacity:.85;font-size:13px}
 main{padding:24px 32px}section{background:#fff;border-radius:8px;padding:16px 20px;margin-bottom:20px;
 box-shadow:0 1px 3px rgba(0,0,0,.08)}h2{color:#123F36;font-size:17px;margin:0 0 12px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #dfe7e4;padding:5px 8px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #dfe7e4;padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table.fields{table-layout:fixed}table.fields td:first-child,table.fields th:first-child{width:22%}
 th{background:#1B5E50;color:#fff}td.num{text-align:right}.tiles{display:flex;gap:12px;flex-wrap:wrap}
 .tile{flex:1;min-width:150px;border-left:4px solid #1B5E50;background:#f4f7f6;padding:10px 14px;border-radius:4px}
 .tile b{display:block;font-size:22px;color:#123F36}.MATCH{color:#1B5E50;font-weight:700}.DIFF,.ERROR{color:#b3261e;font-weight:700}
@@ -259,7 +260,7 @@ def render(cases, legacy, results, dbs, sha, totals, by_program):
                     for k in COMPARED:
                         flatten(r['java'].get(k), k, jf[db])
             keys = list(lf) + [k for db in dbs for k in jf[db] if k not in lf]
-            out.append('<table><tr><th>Output field</th><th>Legacy COBOL</th>%s</tr>' %
+            out.append('<table class="fields"><tr><th>Output field</th><th>Legacy COBOL</th>%s</tr>' %
                        ''.join('<th>Java %s</th>' % DB_LABEL[db] for db in dbs))
             for k in dict.fromkeys(keys):
                 lv = lf.get(k, MISSING)
