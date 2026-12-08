@@ -1,0 +1,6 @@
+* text eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.jar binary
+*.db binary
