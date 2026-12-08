@@ -76,8 +76,12 @@ public class RestCaseExecutor implements ParityCaseExecutor, DisposableBean {
                 env.containsKey("CBSA_TASKN") ? Long.parseLong(env.get("CBSA_TASKN")) : props.taskNumber());
         Map<String, Object> in = c.commareaIn();
         try {
+            String path = String.valueOf(in.get("path"));
+            if (!path.startsWith("/") || path.startsWith("//")) {
+                throw new IllegalArgumentException("REST case path must be server-relative: " + path);
+            }
             String body = in.get("body") == null ? "" : mapper.writeValueAsString(in.get("body"));
-            HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl() + in.get("path")))
+            HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl() + path))
                     .header("Content-Type", "application/json")
                     .method((String) in.get("method"), in.get("body") == null ? HttpRequest.BodyPublishers.noBody()
                             : HttpRequest.BodyPublishers.ofString(body))
