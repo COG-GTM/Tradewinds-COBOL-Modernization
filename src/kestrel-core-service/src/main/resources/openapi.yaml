@@ -79,7 +79,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/AccountRequest'}
+            schema: {$ref: '#/components/schemas/AccountCreateRequest'}
       responses:
         '201':
           description: Account opened
@@ -304,7 +304,7 @@ components:
         customerNumber: {type: string, example: '9'}
         accountType:
           type: string
-          description: CREACC (POST) accepts ISA, SAVING, CURRENT, LOAN or MORTGAGE; UPDACC (PUT) accepts any non-blank type.
+          description: UPDACC (PUT) accepts any non-blank type; POST uses AccountCreateRequest.
           example: SAVING
         interestRate: {type: number}
         overdraft: {type: integer}
@@ -350,6 +350,12 @@ components:
         availableBalance: {type: number}
         actualBalance: {type: number}
         interestRate: {type: number}
+    AccountCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/AccountRequest'
+        - type: object
+          properties:
+            accountType: {type: string, enum: [ISA, SAVING, CURRENT, LOAN, MORTGAGE]}
     TransferRequest:
       type: object
       required: [targetAccount, amount]
