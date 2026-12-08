@@ -63,7 +63,7 @@ def run(program, commarea_in, flow, mode='link', transid=None):
     step = {'program': program, 'mode': mode, 'commarea_in': commarea_in, 'commarea_out': t['commarea_out'],
             'abend': t['abend'], 'db_delta': {k: v for k, v in t['db_delta'].items()
                                               if v['inserted'] or v['updated'] or v['deleted']},
-            'trace': t['trace'], 'env': t['env'], 'runtime_stderr': t.get('runtime_stderr')}
+            'trace': t['trace'], 'env': t['env'], 'runtime_stderr': t.get('runtime_stderr'), 'transid': transid}
     if mode == 'link':
         ok_key, fail_key = SUCCESS_FIELD[program]
         step['success'] = t['commarea_out'].get(ok_key)
@@ -121,7 +121,7 @@ def render_screen(events):
 
 
 def customer(body):
-    custno = number(body, 'customer', 10)
+    custno = number(body, 'customer', 10, allow_zero=True)
     steps = [run('INQCUST', {'INQCUST-SCODE': str(SORTCODE), 'INQCUST-CUSTNO': custno}, 'customer-lookup')]
     found = steps[0]['commarea_out'].get('INQCUST-CUSTNO') if steps[0]['success'] == 'Y' else None
     steps.append(run('INQACCCU', {'CUSTOMER-NUMBER': found or custno}, 'customer-accounts'))
@@ -192,8 +192,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _host_allowed(self):
+        host = (self.headers.get('Host') or '').rsplit(':', 1)[0].strip('[]').lower()
+        return self.server.server_address[0] not in ('127.0.0.1', '::1') or host in ('localhost', '127.0.0.1', '::1')
+
     def do_GET(self):
         path = self.path.split('?')[0]
+        if path.startswith('/api/') and not self._host_allowed():
+            return self._send(403, {'errorMessage': 'Host not allowed'})
         if path == '/api/status':
             with LOCK:
                 return self._send(200, status())
@@ -210,10 +216,12 @@ class Handler(BaseHTTPRequestHandler):
         name = self.path.split('?')[0].rsplit('/', 1)[-1]
         if not self.path.startswith('/api/') or name not in ACTIONS:
             return self._send(404, {'errorMessage': 'not found'})
+        if not self._host_allowed():
+            return self._send(403, {'errorMessage': 'Host not allowed'})
         if (self.headers.get('Content-Type') or '').split(';')[0].strip() != 'application/json':
             return self._send(415, {'errorMessage': 'Content-Type must be application/json'})
         length = int(self.headers.get('Content-Length') or 0)
-        if length > MAX_BODY:
+        if not 0 <= length <= MAX_BODY:
             return self._send(413, {'errorMessage': 'request body too large'})
         try:
             body = json.loads(self.rfile.read(length) or b'{}')

@@ -15,7 +15,9 @@ HOST=0.0.0.0 legacy-console/run.sh    # listen on all interfaces (default 127.0.
 python3 legacy-console/test_console.py
 ```
 
-Requirements: GnuCOBOL 3.1 (`cobc`), gcc, sqlite3, python3 (stdlib only — no pip installs).
+Requirements: GnuCOBOL 3.1 (`cobc` plus libcob headers, e.g. Debian/Ubuntu `gnucobol3`), gcc, SQLite
+development headers (`libsqlite3-dev`), sqlite3, python3 (stdlib only — no pip installs).
+The API only answers `Host: localhost` / `127.0.0.1` while bound to loopback (DNS-rebinding guard).
 
 ## Flows
 

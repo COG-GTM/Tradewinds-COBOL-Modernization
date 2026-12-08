@@ -88,7 +88,7 @@
     }
     if (st.runtime_stderr) body += '<pre class="line bad">' + esc(st.runtime_stderr) + '</pre>';
     const raw = { program: st.program, mode: st.mode, env: st.env, commarea_in: st.commarea_in,
-      commarea_out: st.commarea_out, commarea_out_bytes_reencoded: st.commarea_raw, abend: st.abend,
+      transid: st.transid, commarea_out: st.commarea_out, commarea_out_bytes_reencoded: st.commarea_raw, abend: st.abend,
       db_delta: st.db_delta, trace: st.trace };
     return '<div class="step" data-program="' + esc(st.program) + '" id="step-' + i + '">' +
       '<pre class="line"><span class="prog">PROGRAM: ' + esc(st.program) + label + '</span>   ' + MODE_LABEL[st.mode] +
@@ -103,7 +103,11 @@
     if (before.length !== 2 || after.length !== 2) return '';
     const rows = [0, 1].map((i) => {
       const b = before[i].commarea_out, a = after[i].commarea_out;
-      return '<tr><td>' + (i ? 'TO  ' : 'FROM') + '</td><td>' + String(b['INQACC-ACCNO']).padStart(8, '0') + '</td><td>' +
+      const want = String(before[i].commarea_in['INQACC-ACCNO']).padStart(8, '0');
+      if (before[i].success !== 'Y' || String(b['INQACC-ACCNO']).padStart(8, '0') !== want) {
+        return '<tr><td>' + (i ? 'TO  ' : 'FROM') + '</td><td>' + want + '</td><td colspan="4">ACCOUNT NOT FOUND</td></tr>';
+      }
+      return '<tr><td>' + (i ? 'TO  ' : 'FROM') + '</td><td>' + want + '</td><td>' +
         esc(b['INQACC-ACC-TYPE']) + '</td><td class="num">' + money(b['INQACC-AVAIL-BAL']) + '</td><td class="num">' +
         money(a['INQACC-AVAIL-BAL']) + '</td><td class="num">' + money(a['INQACC-ACTUAL-BAL']) + '</td></tr>';
     }).join('');
