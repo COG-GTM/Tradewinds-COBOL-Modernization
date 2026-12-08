@@ -87,6 +87,9 @@ class ApiErrorMappingTest {
         mvc.perform(put("/account/credit/1").contentType(MediaType.APPLICATION_JSON).content("{\"amount\":1e999999}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage").value("Amount is out of range"));
         mvc.perform(put("/account/transfer/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetAccount\":2,\"amount\":9999999999.995}")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorMessage").value("Amount is out of range"));
+        mvc.perform(put("/account/transfer/1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"targetAccount\":2,\"amount\":1e-999999}")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorMessage").value("Amount is out of range"));
         mvc.perform(put("/account/debit/123456789").contentType(MediaType.APPLICATION_JSON).content("{\"amount\":1}"))
@@ -103,5 +106,18 @@ class ApiErrorMappingTest {
                 .content("{\"sortCode\":\"987654\",\"accountType\":\"SAVING\",\"interestRate\":1.234}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage")
                         .value("Interest rate cannot have more than 2 decimal places. 1.234"));
+    }
+
+    @Test
+    void INQACCCU_query_failure_is_500_not_404() throws Exception {
+        when(programs.commarea(any())).thenAnswer(i -> new Commarea());
+        when(programs.call(eq("INQACCCU"), any())).thenReturn(new Commarea().set("N", "COMM-SUCCESS")
+                .set("N", "CUSTOMER-FOUND").set("2", "COMM-FAIL-CODE"));
+        mvc.perform(get("/account/retrieveByCustomerNumber/2")).andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.errorMessage").value("Accounts for customer 2 cannot be accessed"));
+        when(programs.call(eq("INQACCCU"), any())).thenReturn(new Commarea().set("N", "COMM-SUCCESS")
+                .set("N", "CUSTOMER-FOUND").set("1", "COMM-FAIL-CODE"));
+        mvc.perform(get("/account/retrieveByCustomerNumber/2")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorMessage").value("Customer number 2 cannot be found."));
     }
 }

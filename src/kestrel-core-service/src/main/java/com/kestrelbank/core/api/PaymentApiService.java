@@ -95,7 +95,7 @@ public class PaymentApiService {
         if (r.targetAccount() == null || r.amount() == null) {
             return ResponseEntity.status(400).body(Map.of(ERROR, "Target account and amount are required"));
         }
-        if (outOfRange(r.amount())) {
+        if (outOfRange(r.amount()) || outOfRange(r.amount().setScale(2, RoundingMode.HALF_UP))) {
             return ResponseEntity.status(400).body(Map.of(ERROR, "Amount is out of range"));
         }
         if (accountNumber < 0 || accountNumber > MAX_ACCOUNT) {

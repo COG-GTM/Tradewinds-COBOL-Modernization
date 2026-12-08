@@ -60,7 +60,7 @@ public class AccountApiService {
         c.set(customerNumber, "CUSTOMER-NUMBER");
         Commarea out = programs.call("INQACCCU", c);
         if (!"Y".equals(out.getString("COMM-SUCCESS"))) {
-            return "N".equals(out.getString("CUSTOMER-FOUND"))
+            return "1".equals(out.getString("COMM-FAIL-CODE"))
                     ? ResponseEntity.status(404)
                             .body(Map.of(ERROR, "Customer number " + customerNumber + " cannot be found."))
                     : ResponseEntity.status(500)
@@ -86,7 +86,7 @@ public class AccountApiService {
         ResponseEntity<Map<String, Object>> invalid = r.customerNumber() == null
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Customer number is null"))
                 : r.accountType() == null ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type is null"))
-                : r.accountType().length() > 8
+                : r.accountType().stripTrailing().length() > 8
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Account type " + r.accountType() + " is not supported."))
                 : r.overdraft() != null && r.overdraft() < 0
                 ? ResponseEntity.status(400).body(Map.of(ERROR, "Overdraft limit cannot be less than zero."))
