@@ -40,7 +40,8 @@ public class PaymentApiService {
     /** Liberty replies with the account's interest rate as {@code BigDecimal.valueOf(double)}; read before posting. */
     private Object interestRate(String account) {
         return accounts.find(SortCode.VALUE, account)
-                .map(a -> (Object) BigDecimal.valueOf(a.interestRate().doubleValue())).orElse(null);
+                .map(a -> a.interestRate() == null ? null : (Object) BigDecimal.valueOf(a.interestRate().doubleValue()))
+                .orElse(null);
     }
 
     /** {@code origin} is TELLER (default, branch counter) or PAYMENT (payment interface). */
