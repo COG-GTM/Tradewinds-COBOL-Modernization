@@ -37,7 +37,7 @@ public class PaymentApiService {
         return amount.scale() > 100 || amount.precision() - amount.scale() > 10;
     }
 
-    /** Liberty replies with the account's interest rate as {@code BigDecimal.valueOf(double)}. */
+    /** Liberty replies with the account's interest rate as {@code BigDecimal.valueOf(double)}; read before posting. */
     private Object interestRate(String account) {
         return accounts.find(SortCode.VALUE, account)
                 .map(a -> (Object) BigDecimal.valueOf(a.interestRate().doubleValue())).orElse(null);
@@ -68,6 +68,7 @@ public class PaymentApiService {
         c.set(debit ? r.amount().negate() : r.amount(), "COMM-AMT");
         c.set(Integer.parseInt(SortCode.VALUE), "COMM-SORTC");
         c.set("PAYMENT".equals(r.origin()) ? PAYMENT_FACILITY_TYPE : 0, "COMM-ORIGIN", "COMM-FACILTYPE");
+        Object rate = interestRate(String.format("%08d", accountNumber));
         Commarea out = programs.call("DBCRFUN", c);
         if (!"Y".equals(out.getString("COMM-SUCCESS"))) {
             return switch (out.getString("COMM-FAIL-CODE")) {
@@ -85,7 +86,7 @@ public class PaymentApiService {
         body.put("id", String.format("%08d", accountNumber));
         body.put("availableBalance", out.getNumber("COMM-AV-BAL"));
         body.put("actualBalance", out.getNumber("COMM-ACT-BAL"));
-        body.put("interestRate", interestRate(String.format("%08d", accountNumber)));
+        body.put("interestRate", rate);
         return ResponseEntity.ok(body);
     }
 
@@ -110,6 +111,7 @@ public class PaymentApiService {
         c.set(r.targetAccount(), "COMM-TACCNO");
         c.set(Integer.parseInt(SortCode.VALUE), "COMM-TSCODE");
         c.set(r.amount().setScale(2, RoundingMode.HALF_UP), "COMM-AMT");
+        Object rate = interestRate(String.format("%08d", r.targetAccount()));
         Commarea out;
         try {
             out = programs.call("XFRFUN", c);
@@ -139,7 +141,7 @@ public class PaymentApiService {
         body.put("id", String.format("%08d", r.targetAccount()));
         body.put("availableBalance", out.getNumber("COMM-TAVBAL"));
         body.put("actualBalance", out.getNumber("COMM-TACTBAL"));
-        body.put("interestRate", interestRate(String.format("%08d", r.targetAccount())));
+        body.put("interestRate", rate);
         body.put("sourceAccount", source);
         return ResponseEntity.ok(body);
     }
