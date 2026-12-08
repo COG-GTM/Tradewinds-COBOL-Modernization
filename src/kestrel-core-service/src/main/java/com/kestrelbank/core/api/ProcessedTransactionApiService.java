@@ -28,7 +28,9 @@ public class ProcessedTransactionApiService {
     /** {@code accountNumber} narrows the list to one account (additive filter used by the Kestrel UI). */
     public Map<String, Object> list(Integer limit, Integer offset, String accountNumber) {
         List<ProcTran> rows = new ArrayList<>(proctran.findAll().stream()
-                .filter(p -> accountNumber == null || p.number().trim().equals(accountNumber.trim()))
+                .filter(p -> accountNumber == null || p.number().trim().equals(accountNumber.trim())
+                        || "TFR".equals(p.type()) && p.description() != null && p.description().length() >= 40
+                                && p.description().substring(32, 40).equals(accountNumber.trim()))
                 .sorted(Comparator.comparing(ProcTran::date).thenComparing(ProcTran::time))
                 .toList());
         int from = Math.min(offset == null ? 0 : Math.max(offset, 0), rows.size());
@@ -42,6 +44,15 @@ public class ProcessedTransactionApiService {
         body.put("processedTransactions", records);
         body.put("success", "Y");
         return body;
+    }
+
+    /** DDMMYYYY as Liberty's DateFormat; DELACC/DELCUS write 00000000 for an account with no statement date. */
+    private static String libertyDate(String ddmmyyyy) {
+        if (!ddmmyyyy.matches("\\d{8}") || ddmmyyyy.equals("00000000")) {
+            return null;
+        }
+        return LegacyFormat.LIBERTY_DATE.format(LocalDate.of(Integer.parseInt(ddmmyyyy.substring(4)),
+                Integer.parseInt(ddmmyyyy.substring(2, 4)), Integer.parseInt(ddmmyyyy.substring(0, 2))));
     }
 
     private static Map<String, Object> record(ProcTran p) {
@@ -60,10 +71,8 @@ public class ProcessedTransactionApiService {
         String type = p.type() == null ? "" : p.type();
         if (List.of("IDA", "ODA", "ICA", "OCA").contains(type) && desc.length() >= 34) {
             r.put("accountType", desc.substring(10, 18));
-            r.put("lastStatement", LegacyFormat.LIBERTY_DATE.format(LocalDate.of(Integer.parseInt(desc.substring(22, 26)),
-                    Integer.parseInt(desc.substring(20, 22)), Integer.parseInt(desc.substring(18, 20)))));
-            r.put("nextStatement", LegacyFormat.LIBERTY_DATE.format(LocalDate.of(Integer.parseInt(desc.substring(30, 34)),
-                    Integer.parseInt(desc.substring(28, 30)), Integer.parseInt(desc.substring(26, 28)))));
+            r.put("lastStatement", libertyDate(desc.substring(18, 26)));
+            r.put("nextStatement", libertyDate(desc.substring(26, 34)));
             r.put("customer", desc.substring(0, 10));
         }
         if (List.of("IDC", "ODC", "ICC", "OCC").contains(type) && desc.length() >= 40) {
