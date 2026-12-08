@@ -286,7 +286,7 @@ def render(cases, legacy, results, dbs, sha, totals, by_program):
                         cells.append('<td class="%s">%s</td>' % (r['status'], r['status'].replace('_', '-')))
                         continue
                     jv = jf[db].get(k, MISSING)
-                    bad = bad or jv is MISSING or lv is MISSING or jv != lv
+                    bad = bad or jv is MISSING or lv is MISSING or jv != lv or isinstance(jv, bool) != isinstance(lv, bool)
                     cells.append('<td>%s</td>' % ('(missing)' if jv is MISSING else e(fmt(jv))))
                 if not bad and lv is not MISSING and blank(lv) and k != 'abend':
                     continue
