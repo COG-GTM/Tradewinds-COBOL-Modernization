@@ -67,7 +67,9 @@ public class AbendProgram implements CicsProgram {
             alpha(out, c.getString(f[0]), Integer.parseInt(f[1]));
         }
         for (String f : new String[] {"ABND-RESPCODE", "ABND-RESP2CODE", "ABND-SQLCODE"}) {
-            zoned(out, c.getNumber(f).longValueExact(), 8);
+            long v = c.getNumber(f).longValueExact();
+            String digits = String.format("%08d", Math.abs(v));
+            alpha(out, (v < 0 ? "-" : "+") + digits.substring(digits.length() - 8), 9);
         }
         alpha(out, c.getString("ABND-FREEFORM"), 600);
         return out.toByteArray();
