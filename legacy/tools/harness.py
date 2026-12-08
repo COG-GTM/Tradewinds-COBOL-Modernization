@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""CBSA legacy harness driver.
+"""Kestrel Bank legacy harness driver.
 
   harness.py record <cases.json> [--out baseline/transcripts]   run cases, write transcripts
   harness.py replay <transcript.json> [--quiet]                 re-run, compare, print MATCH/DIFF
   harness.py replay-all <dir> <results.json>                    replay every transcript
+  harness.py run-one [--db PATH] [--reset] [--mode link|term] [--transid ID] [--env K=V]
+                     <PROGRAM> <commarea-json|@file>            one call on a persistent DB, JSON out
 
 Each run starts from a fresh copy of the seed database
 (baseline/seed/schema-legacy-harness.sql + baseline/seed/seed.sql)."""
@@ -234,6 +236,32 @@ def main():
             print('applied %s/%s %s' % (c['program'], c['case'], 'ok' if ok else 'FAILED'))
             if not ok:
                 sys.exit(1)
+    elif cmd == 'run-one':
+        import argparse
+        ap = argparse.ArgumentParser(prog='harness.py run-one')
+        ap.add_argument('--db', default=os.path.join(BUILD, 'session.db'))
+        ap.add_argument('--reset', action='store_true')
+        ap.add_argument('--mode', choices=('link', 'term'), default='link')
+        ap.add_argument('--transid', default='CBSA')
+        ap.add_argument('--env', action='append', default=[], metavar='K=V')
+        ap.add_argument('program')
+        ap.add_argument('commarea')
+        a = ap.parse_args(sys.argv[2:])
+        src = a.commarea
+        ci = json.load(open(src[1:])) if src.startswith('@') else json.loads(src)
+        dbp = os.path.abspath(a.db)
+        if a.reset or not os.path.exists(dbp):
+            fresh_db(dbp)
+        case = {'program': a.program.upper(), 'flow': 'ad-hoc', 'case': 'ad-hoc', 'description': '',
+                'mode': a.mode, 'transid': a.transid, 'commarea_in': ci,
+                'env': dict(kv.split('=', 1) for kv in a.env)}
+        t = run_case(case, db=dbp)
+        out = {k: t[k] for k in ('program', 'mode', 'commarea_out', 'abend', 'db_delta', 'trace')}
+        if t.get('runtime_stderr'):
+            out['runtime_stderr'] = t['runtime_stderr']
+        json.dump(out, sys.stdout, indent=2)
+        sys.stdout.write('\n')
+        sys.exit(1 if t.get('runtime_stderr') else 0)
     elif cmd == 'replay':
         st, _ = replay(sys.argv[2], '--quiet' in sys.argv)
         sys.exit(0 if st in ('match', 'fixture') else 1)

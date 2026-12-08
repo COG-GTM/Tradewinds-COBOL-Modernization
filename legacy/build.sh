@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the CBSA legacy harness: translate COBOL, generate BMS copybooks,
+# Build the Kestrel Bank legacy harness: translate COBOL, generate BMS copybooks,
 # compile every program to a GnuCOBOL module and build the driver.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

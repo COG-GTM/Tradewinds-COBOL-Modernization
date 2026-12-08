@@ -1,6 +1,8 @@
-# CBSA legacy baseline (GnuCOBOL harness)
+# Kestrel Bank legacy baseline (GnuCOBOL harness)
 
-This directory is the behavioural baseline for the Java 21 migration. Every
+This directory is the behavioural baseline for the Java 21 migration of Kestrel
+Bank's legacy COBOL CICS core banking system (code identifiers keep the original
+`CBSA` prefix). Every
 transcript under `transcripts/` was produced by **actually running the legacy
 COBOL** (`src/base/cobol_src`, unmodified) under GnuCOBOL 3.1 with a thin
 CICS/DB2/VSAM stub runtime (`legacy/`). Nothing here is hand-written expected
@@ -49,7 +51,21 @@ legacy/make-seed.sh                   # BANKDATA + seed activity -> baseline/see
 legacy/run-transcript.sh baseline/transcripts/XFRFUN/ok.json   # MATCH or field-level DIFF, exit 0/1
 legacy/run-all.sh                     # replay all -> baseline/results/legacy-results.json
 legacy/record-all.sh                  # regenerate legacy/cases/*.json and re-record every transcript
+legacy/run-case.sh INQACC '{"INQACC-ACCNO": 1}'          # one ad-hoc call on a persistent DB, JSON out
 ```
+
+### Single-case entry point (for a web backend)
+
+`legacy/run-case.sh [--db PATH] [--reset] [--mode link|term] [--transid ID] [--env K=V ...] <PROGRAM> <commarea-json | @file>`
+runs one program against a **persistent** SQLite database (default
+`legacy/build/session.db`, created from the canonical seed on first use or with
+`--reset`) and prints one JSON object on stdout:
+`{"program", "mode", "commarea_out", "abend", "db_delta", "trace"}` (plus
+`runtime_stderr` and exit code 1 if the COBOL run failed). Successive calls share the
+database, so a lookup, then a transfer, then a lookup see each other's changes.
+`commarea_in` uses the same named fields as the transcripts (missing fields are
+spaces/zero); for `--mode term` pass `{"aid", "commarea", "map_fields"}`. Calls on the
+same `--db` must be serialised by the caller; use one `--db` per user session.
 
 Each replay copies a fresh SQLite database built from `seed/schema-legacy-harness.sql`
 + `seed/seed.sql`, applies the case's optional `setup_sql`, runs the program and
@@ -71,11 +87,11 @@ compares `commarea_out`, `abend` and `db_delta` (and `trace`) with the transcrip
   UPDATE, DELETE, cursors (DECLARE/OPEN/FETCH/CLOSE), COMMIT/ROLLBACK, SQLCODE/SQLERRD.
   LE: CEEDAYS, CEELOCT, CEEGMT, CEEDATM.
 * `legacy/tools/cobcopy.py` - copybook parser used to encode/decode COMMAREAs as named fields.
-* `legacy/tools/harness.py` - record / replay / replay-all / apply.
+* `legacy/tools/harness.py` - record / replay / replay-all / apply / run-one.
 
 ### Named counters and the customer control record
 
-CBSA's customer counter is the VSAM control record (key sort code `000000`,
+The legacy customer counter is the VSAM control record (key sort code `000000`,
 number `9999999999`, copybook CUSTCTRL) read/rewritten under `ENQ`. The harness
 stores it as CONTROL rows `987654-CUSTOMER-COUNT` / `987654-CUSTOMER-LAST`, next to
 the DB2 rows `987654-ACCOUNT-COUNT` / `987654-ACCOUNT-LAST` used by CREACC. The
@@ -195,7 +211,3 @@ Numeric COMMAREA dates are DDMMYYYY integers as in the copybooks.
     accounts, but fail code 1 for a non-existent customer.
 18. **CREACC** rejects lower-case types (`isa`, fail code A); the 10th account is
     refused with fail code 8 (`> 9` accounts check), the 9th is allowed.
-
-## Duplicate note
-
-Earlier XFRFUN-only PRs #1, #2 and #4 are superseded by this programme.
