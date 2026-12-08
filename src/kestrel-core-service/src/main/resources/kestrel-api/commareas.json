@@ -1,0 +1,180 @@
+{
+  "INQCUST": {
+    "INQCUST-EYE": "",
+    "INQCUST-SCODE": "",
+    "INQCUST-CUSTNO": 0,
+    "INQCUST-NAME": "",
+    "INQCUST-ADDR": "",
+    "INQCUST-DOB": {
+      "INQCUST-DOB-DD": 0,
+      "INQCUST-DOB-MM": 0,
+      "INQCUST-DOB-YYYY": 0
+    },
+    "INQCUST-CREDIT-SCORE": 0,
+    "INQCUST-CS-REVIEW-DT": {
+      "INQCUST-CS-REVIEW-DD": 0,
+      "INQCUST-CS-REVIEW-MM": 0,
+      "INQCUST-CS-REVIEW-YYYY": 0
+    },
+    "INQCUST-INQ-SUCCESS": "",
+    "INQCUST-INQ-FAIL-CD": "",
+    "INQCUST-PCB-POINTER": null
+  },
+  "CRECUST": {
+    "COMM-EYECATCHER": "",
+    "COMM-KEY": {
+      "COMM-SORTCODE": 0,
+      "COMM-NUMBER": 0
+    },
+    "COMM-NAME": "",
+    "COMM-ADDRESS": "",
+    "COMM-DATE-OF-BIRTH": 0,
+    "COMM-CREDIT-SCORE": 0,
+    "COMM-CS-REVIEW-DATE": 0,
+    "COMM-SUCCESS": "",
+    "COMM-FAIL-CODE": ""
+  },
+  "UPDCUST": {
+    "COMM-EYE": "",
+    "COMM-SCODE": "",
+    "COMM-CUSTNO": "",
+    "COMM-NAME": "",
+    "COMM-ADDR": "",
+    "COMM-DOB": 0,
+    "COMM-CREDIT-SCORE": 0,
+    "COMM-CS-REVIEW-DATE": 0,
+    "COMM-UPD-SUCCESS": "",
+    "COMM-UPD-FAIL-CD": ""
+  },
+  "DELCUS": {
+    "COMM-EYE": "",
+    "COMM-SCODE": "",
+    "COMM-CUSTNO": "",
+    "COMM-NAME": "",
+    "COMM-ADDR": "",
+    "COMM-DOB": 0,
+    "COMM-CREDIT-SCORE": 0,
+    "COMM-CS-REVIEW-DATE": 0,
+    "COMM-DEL-SUCCESS": "",
+    "COMM-DEL-FAIL-CD": ""
+  },
+  "INQACC": {
+    "INQACC-EYE": "",
+    "INQACC-CUSTNO": 0,
+    "INQACC-SCODE": 0,
+    "INQACC-ACCNO": 0,
+    "INQACC-ACC-TYPE": "",
+    "INQACC-INT-RATE": 0.0,
+    "INQACC-OPENED": 0,
+    "INQACC-OVERDRAFT": 0,
+    "INQACC-LAST-STMT-DT": 0,
+    "INQACC-NEXT-STMT-DT": 0,
+    "INQACC-AVAIL-BAL": 0.0,
+    "INQACC-ACTUAL-BAL": 0.0,
+    "INQACC-SUCCESS": "",
+    "INQACC-PCB1-POINTER": null
+  },
+  "INQACCCU": {
+    "NUMBER-OF-ACCOUNTS": 0,
+    "CUSTOMER-NUMBER": 0,
+    "COMM-SUCCESS": "",
+    "COMM-FAIL-CODE": "",
+    "CUSTOMER-FOUND": "",
+    "COMM-PCB-POINTER": null,
+    "ACCOUNT-DETAILS": []
+  },
+  "CREACC": {
+    "COMM-EYECATCHER": "",
+    "COMM-CUSTNO": 0,
+    "COMM-KEY": {
+      "COMM-SORTCODE": 0,
+      "COMM-NUMBER": 0
+    },
+    "COMM-ACC-TYPE": "",
+    "COMM-INT-RT": 0.0,
+    "COMM-OPENED": 0,
+    "COMM-OVERDR-LIM": 0,
+    "COMM-LAST-STMT-DT": 0,
+    "COMM-NEXT-STMT-DT": 0,
+    "COMM-AVAIL-BAL": 0.0,
+    "COMM-ACT-BAL": 0.0,
+    "COMM-SUCCESS": "",
+    "COMM-FAIL-CODE": ""
+  },
+  "UPDACC": {
+    "COMM-EYE": "",
+    "COMM-CUSTNO": "",
+    "COMM-SCODE": "",
+    "COMM-ACCNO": 0,
+    "COMM-ACC-TYPE": "",
+    "COMM-INT-RATE": 0.0,
+    "COMM-OPENED": 0,
+    "COMM-OVERDRAFT": 0,
+    "COMM-LAST-STMT-DT": 0,
+    "COMM-NEXT-STMT-DT": 0,
+    "COMM-AVAIL-BAL": 0.0,
+    "COMM-ACTUAL-BAL": 0.0,
+    "COMM-SUCCESS": ""
+  },
+  "DELACC": {
+    "DELACC-EYE": "",
+    "DELACC-CUSTNO": "",
+    "DELACC-SCODE": "",
+    "DELACC-ACCNO": 0,
+    "DELACC-ACC-TYPE": "",
+    "DELACC-INT-RATE": 0.0,
+    "DELACC-OPENED": 0,
+    "DELACC-OVERDRAFT": 0,
+    "DELACC-LAST-STMT-DT": 0,
+    "DELACC-NEXT-STMT-DT": 0,
+    "DELACC-AVAIL-BAL": 0.0,
+    "DELACC-ACTUAL-BAL": 0.0,
+    "DELACC-SUCCESS": "",
+    "DELACC-FAIL-CD": "",
+    "DELACC-DEL-SUCCESS": "",
+    "DELACC-DEL-FAIL-CD": "",
+    "DELACC-DEL-APPLID": "",
+    "DELACC-DEL-PCB1": null,
+    "DELACC-DEL-PCB2": null,
+    "DELACC-DEL-PCB3": null
+  },
+  "DBCRFUN": {
+    "COMM-ACCNO": "",
+    "COMM-AMT": 0.0,
+    "COMM-SORTC": 0,
+    "COMM-AV-BAL": 0.0,
+    "COMM-ACT-BAL": 0.0,
+    "COMM-ORIGIN": {
+      "COMM-APPLID": "",
+      "COMM-USERID": "",
+      "COMM-FACILITY-NAME": "",
+      "COMM-NETWRK-ID": "",
+      "COMM-FACILTYPE": 0
+    },
+    "COMM-SUCCESS": "",
+    "COMM-FAIL-CODE": ""
+  },
+  "XFRFUN": {
+    "COMM-FACCNO": 0,
+    "COMM-FSCODE": 0,
+    "COMM-TACCNO": 0,
+    "COMM-TSCODE": 0,
+    "COMM-AMT": 0.0,
+    "COMM-FAVBAL": 0.0,
+    "COMM-FACTBAL": 0.0,
+    "COMM-TAVBAL": 0.0,
+    "COMM-TACTBAL": 0.0,
+    "COMM-FAIL-CODE": "",
+    "COMM-SUCCESS": ""
+  },
+  "GETSCODE": {
+    "GETSORTCODEOperation": {
+      "SORTCODE": ""
+    }
+  },
+  "GETCOMPY": {
+    "GETCompanyOperation": {
+      "company-name": ""
+    }
+  }
+}

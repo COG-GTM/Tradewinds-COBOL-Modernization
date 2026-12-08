@@ -1,0 +1,75 @@
+{
+  "program": "INQACC",
+  "flow": "REST account inquiry",
+  "case": "rest-last-account",
+  "description": "REST GET /account/99999999: Account 99999999 returns the last account",
+  "runtime": "recorded-transcript",
+  "mode": "rest",
+  "source_transcript": "baseline/transcripts/INQACC/last-account.json",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "method": "GET",
+    "path": "/account/99999999",
+    "body": null
+  },
+  "commarea_out": {
+    "http_status": 200,
+    "body": {
+      "sortCode": "987654",
+      "id": "00000076",
+      "customerNumber": "0000000020",
+      "accountType": "CURRENT",
+      "availableBalance": 0.0,
+      "actualBalance": 0.0,
+      "interestRate": 0.0,
+      "overdraft": 500,
+      "lastStatementDate": "2026-01-10",
+      "nextStatementDate": "2026-02-09",
+      "dateOpened": "2026-01-10"
+    },
+    "program_commarea": {
+      "INQACC-EYE": "ACCT",
+      "INQACC-CUSTNO": 20,
+      "INQACC-SCODE": 987654,
+      "INQACC-ACCNO": 76,
+      "INQACC-ACC-TYPE": "CURRENT",
+      "INQACC-INT-RATE": 0.0,
+      "INQACC-OPENED": 10012026,
+      "INQACC-OVERDRAFT": 500,
+      "INQACC-LAST-STMT-DT": 10012026,
+      "INQACC-NEXT-STMT-DT": 9022026,
+      "INQACC-AVAIL-BAL": 0.0,
+      "INQACC-ACTUAL-BAL": 0.0,
+      "INQACC-SUCCESS": "Y",
+      "INQACC-PCB1-POINTER": null
+    }
+  },
+  "abend": null,
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": []
+}
