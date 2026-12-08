@@ -209,5 +209,6 @@ Numeric COMMAREA dates are DDMMYYYY integers as in the copybooks.
 16. **Typo** in DELCUS abend free-form text: "Unbale to DELETE CUSTOMER VSAM rec".
 17. **INQACCCU** returns success with 0 accounts for an existing customer without
     accounts, but fail code 1 for a non-existent customer.
-18. **CREACC** rejects lower-case types (`isa`, fail code A); the 10th account is
-    refused with fail code 8 (`> 9` accounts check), the 9th is allowed.
+18. **CREACC** rejects lower-case types (`isa`, fail code A); a customer with 10
+    existing accounts is refused with fail code 8 (`> 9` accounts check), so the 10th
+    account is still allowed and the 11th is refused.

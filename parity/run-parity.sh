@@ -2,8 +2,9 @@
 # Kestrel Bank parity: legacy COBOL (GnuCOBOL harness) vs the Java 21 service.
 #   parity/run-parity.sh [--db h2|postgres|both] [--program NAME]
 # Exit 0 only when every ported case MATCHes on every selected database (NOT-PORTED is
-# allowed, DIFF and ERROR are not). PostgreSQL: KESTREL_DB_URL / KESTREL_DB_USER /
-# KESTREL_DB_PASSWORD (default jdbc:postgresql://localhost:5434/kestrel, see the service README).
+# allowed, DIFF and ERROR are not). PostgreSQL: KESTREL_PARITY_PG_URL (default
+# jdbc:postgresql://localhost:5434/kestrel; parity cleans its own kestrel_parity schema there,
+# never KESTREL_DB_URL) with KESTREL_DB_USER / KESTREL_DB_PASSWORD.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"

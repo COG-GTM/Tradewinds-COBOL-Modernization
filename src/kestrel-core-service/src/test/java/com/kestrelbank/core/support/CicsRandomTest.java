@@ -26,7 +26,7 @@ class CicsRandomTest {
     }
 
     @Test
-    void RANDOM_without_any_prior_seed_starts_from_generator_state_zero() {
-        assertThat(new CicsRandom(42).random()).isEqualTo(new Random(0x5DEECE66DL).nextDouble());
+    void RANDOM_without_any_prior_seed_continues_from_the_task_start_seed_CBSA_RANDOM_SEED() {
+        assertThat(new CicsRandom(42).random()).isEqualTo(new Random(42).nextDouble());
     }
 }

@@ -42,12 +42,13 @@ class CicsTaskRunnerTest {
             });
         }
 
-        /** LINKs to TSTCOUNT, or to IN-TARGET when given, and returns the callee's COMMAREA. */
+        /** LINKs to TSTCOUNT (passing IN-ABEND), or to IN-TARGET when given, and returns the callee's count. */
         @Bean
         CicsProgram linkingProgram() {
             return program("TSTLINK", req -> {
                 String target = req.commarea().getString("IN-TARGET");
-                ProgramResult r = req.task().link(target.isEmpty() ? "TSTCOUNT" : target, new Commarea(), 77);
+                Commarea callee = new Commarea().set(req.commarea().getString("IN-ABEND"), "IN-ABEND");
+                ProgramResult r = req.task().link(target.isEmpty() ? "TSTCOUNT" : target, callee, 77);
                 return new ProgramResult(req.commarea().set(r.commarea().get("OUT-COUNT"), "OUT-COUNT")
                         .set(req.task().currentProgram(), "OUT-PROGRAM"), null);
             });
@@ -134,6 +135,14 @@ class CicsTaskRunnerTest {
 
         assertThat(missing.result().abend()).isEqualTo(new ProgramResult.Abend("AEI0", "TSTLINK"));
         assertThat(control.number(COUNTER)).isEqualTo(31);
+    }
+
+    @Test
+    void LINK_callee_that_updated_data_then_abended_backs_out_its_update() {
+        TaskOutcome outcome = runner.run("TSTLINK", new Commarea().set("Y", "IN-ABEND"));
+
+        assertThat(outcome.result().abend()).isEqualTo(new ProgramResult.Abend("ABCD", "TSTCOUNT"));
+        assertThat(control.number(COUNTER)).isEqualTo(30);
     }
 
     @Test

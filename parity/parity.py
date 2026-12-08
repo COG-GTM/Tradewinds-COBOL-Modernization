@@ -38,6 +38,14 @@ COMPARED = ('commarea_out', 'abend', 'db_delta', 'trace')
 LEGACY_MODES = ('link', 'term')
 STATUSES = ('MATCH', 'DIFF', 'NOT_PORTED', 'ERROR')
 DB_LABEL = {'h2': 'H2', 'postgres': 'PostgreSQL'}
+PARITY_SCHEMA = {'h2': 'KESTREL_PARITY', 'postgres': 'kestrel_parity'}  # each database's unquoted case
+PARITY_URL = {
+    'h2': lambda: 'jdbc:h2:mem:kestrel_parity;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS %s\\;SET SCHEMA %s'
+                  % (PARITY_SCHEMA['h2'], PARITY_SCHEMA['h2']),
+    'postgres': lambda: '%s%scurrentSchema=%s' % (
+        os.environ.get('KESTREL_PARITY_PG_URL', 'jdbc:postgresql://localhost:5434/kestrel'),
+        '&' if '?' in os.environ.get('KESTREL_PARITY_PG_URL', '') else '?', PARITY_SCHEMA['postgres']),
+}
 
 
 def load_cases(program):
@@ -64,6 +72,8 @@ def legacy_result(t):
     drift = []
     for k in harness.COMPARED:
         drift += harness.diff(t.get(k), act.get(k), k)
+    if act.get('runtime_stderr'):
+        return None, 'legacy run failed: ' + act['runtime_stderr'][-500:]
     if drift:
         return None, 'legacy replay no longer matches the recorded transcript: ' + '; '.join(drift[:5])
     return {k: act.get(k) for k in COMPARED}, None
@@ -121,7 +131,7 @@ def java_case(t):
         ci = cobcopy.decode(layout, bytes(cobcopy.encode(layout, ci)))
     env = dict(harness.DEFAULT_ENV)
     env.update(t.get('env', {}))
-    return {'id': t['id'], 'program': t['program'], 'mode': mode, 'env': env,
+    return {'id': t['id'], 'program': t['program'], 'mode': mode, 'transid': t.get('transid', 'CBSA'), 'env': env,
             'setup_sql': portable_setup(t.get('setup_sql', [])), 'commarea_in': ci}
 
 
@@ -135,11 +145,14 @@ def run_java(db, cases):
     try:
         cin, cout = os.path.join(work, 'cases.json'), os.path.join(work, 'out.json')
         json.dump(cases, open(cin, 'w'))
+        # Never the service's own database (KESTREL_DB_URL): parity cleans its schema.
+        url = PARITY_URL[db]()
         p = subprocess.run([java, '-jar', jars[0], '--spring.profiles.active=' + db,
+                            '--spring.flyway.schemas=' + PARITY_SCHEMA[db], '--spring.flyway.default-schema=' + PARITY_SCHEMA[db],
                             '--spring.main.web-application-type=none', '--spring.main.banner-mode=off',
                             '--spring.flyway.clean-disabled=false', '--logging.level.root=WARN',
                             '--kestrel.parity.cases=' + cin, '--kestrel.parity.out=' + cout],
-                           capture_output=True, text=True, timeout=1800)
+                           env=dict(os.environ, SPRING_DATASOURCE_URL=url), capture_output=True, text=True, timeout=1800)
         if p.returncode != 0 or not os.path.exists(cout):
             return None, 'Java parity runner failed (exit %d): %s' % (p.returncode, (p.stderr + p.stdout).strip()[-1500:])
         return json.load(open(cout)), None
@@ -159,6 +172,9 @@ def compare(legacy, legacy_err, java_out, java_err, case_id):
         return {'status': 'ERROR', 'error': 'case missing from Java runner output'}
     if r['status'] in ('NOT_PORTED', 'ERROR'):
         return {'status': r['status'], 'error': r.get('error')}
+    missing = [k for k in ('commarea_out', 'abend', 'events', 'before', 'after') if k not in r]
+    if missing:
+        return {'status': 'DIFF', 'diffs': ['Java result is missing %s' % k for k in missing]}
     act = {'commarea_out': r.get('commarea_out'), 'abend': r.get('abend'),
            'db_delta': harness.delta(norm_snapshot(r['before']), norm_snapshot(r['after'])),
            'trace': [e for e in r.get('events', []) if e[0] in harness.TRACE_EVENTS]}
@@ -302,7 +318,12 @@ def main():
     legacy, legacy_err = {}, {}
     for t in cases:
         legacy[t['id']], legacy_err[t['id']] = legacy_result(t)
-    java_cases = [java_case(t) for t in cases]
+    java_cases = []
+    for t in cases:
+        try:
+            java_cases.append(java_case(t))
+        except Exception as e:  # noqa: BLE001 - a malformed case is an ERROR for that case only
+            legacy[t['id']], legacy_err[t['id']] = None, legacy_err[t['id']] or 'invalid case: %r' % e
     results = {}
     for db in dbs:
         out, err = run_java(db, java_cases)

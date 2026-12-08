@@ -52,9 +52,9 @@ class AbendProgramTest {
 
         assertThat(outcome.events()).containsExactly(List.of("ABNDFILE", "ABNDPROC",
                 "\\x00\\x00\\x00\\x124Vx\\x9c0042CBSAHARNODCS15.01.202610:30:00HWPTINQCUST "
-                        + "000000130000008000000000harness test abend"));
+                        + "+00000013+00000080+00000000harness test abend"));
         assertThat(abendFile.records()).hasSize(1);
-        assertThat(abendFile.records().get(0)).hasSize(8 + 4 + 8 + 4 + 10 + 8 + 4 + 8 + 3 * 8 + 600);
+        assertThat(abendFile.records().get(0)).hasSize(8 + 4 + 8 + 4 + 10 + 8 + 4 + 8 + 3 * 9 + 600);
     }
 
     @Test
@@ -68,18 +68,18 @@ class AbendProgramTest {
     }
 
     @Test
-    void ABNDPROC_duplicate_key_write_is_reported_and_the_first_record_is_kept() {
+    void ABNDPROC_repeated_key_is_written_and_traced_again_as_the_harness_does_not_model_DUPREC() {
         runner.run("ABNDPROC", Commarea.copyOf(abendInfo(1, "first")));
         TaskOutcome second = runner.run("ABNDPROC", Commarea.copyOf(abendInfo(1, "second")));
 
-        assertThat(second.events()).isEmpty();
+        assertThat(second.events()).hasSize(1);
         assertThat(second.result().abend()).isNull();
-        assertThat(abendFile.records()).hasSize(1);
-        assertThat(new String(abendFile.records().get(0))).contains("first");
+        assertThat(abendFile.records()).hasSize(2);
+        assertThat(new String(abendFile.records().get(1))).contains("second");
     }
 
     @Test
-    void ABNDPROC_negative_codes_use_trailing_overpunch_and_negative_keys_pack_with_sign_D() {
+    void ABNDPROC_response_codes_are_SIGN_LEADING_SEPARATE_and_negative_keys_pack_with_sign_D() {
         Map<String, Object> in = abendInfo(-5, "");
         in.put("ABND-SQLCODE", -805);
 
@@ -87,6 +87,6 @@ class AbendProgramTest {
 
         assertThat(outcome.events().get(0).get(2))
                 .startsWith("\\x00\\x00\\x00\\x00\\x00\\x00\\x00]0042")
-                .endsWith("00000013000000800000080u");
+                .endsWith("+00000013+00000080-00000805");
     }
 }

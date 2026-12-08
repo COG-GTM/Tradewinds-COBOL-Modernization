@@ -1,6 +1,6 @@
 """Minimal COBOL copybook layout parser used by the harness to turn COMMAREA
 bytes into named JSON fields and back (GnuCOBOL -std=ibm data formats:
-DISPLAY with trailing overpunch sign, big-endian BINARY/COMP, COMP-3)."""
+DISPLAY with trailing overpunch or SIGN LEADING/TRAILING SEPARATE, big-endian BINARY/COMP, COMP-3)."""
 import os
 import re
 from decimal import Decimal
@@ -23,6 +23,8 @@ class Item:
         self.digits = 0
         self.scale = 0
         self.signed = False
+        self.sign_leading = False
+        self.sign_separate = False
         self.alpha = False
 
     def elem_size(self):
@@ -83,6 +85,10 @@ def parse(text):
                 it.usage = 'BINARY'
             elif t in ('COMP-3', 'PACKED-DECIMAL', 'COMPUTATIONAL-3'):
                 it.usage = 'PACKED'
+            elif t == 'LEADING':
+                it.sign_leading = True
+            elif t == 'SEPARATE':
+                it.sign_separate = True
             elif t == 'POINTER':
                 it.usage = 'POINTER'
             i += 1
@@ -129,7 +135,7 @@ def _layout(it, off):
         elif it.usage == 'PACKED':
             unit = it.digits // 2 + 1
         else:
-            unit = len(p.replace('V', ''))
+            unit = len(p.replace('V', '')) + (1 if it.sign_separate else 0)
     it.size = unit * it.occurs
     return it.size
 
@@ -161,7 +167,10 @@ def decode_elem(it, b):
         return _num(-v if h[-1] in 'db' else v, it.scale)
     s = b.decode('latin-1')
     neg = False
-    if it.signed and s:
+    if it.sign_separate and s:
+        sign, s = (s[0], s[1:]) if it.sign_leading else (s[-1], s[:-1])
+        neg = sign == '-'
+    elif it.signed and s:
         c = s[-1]
         if c in OVERPUNCH_NEG:
             s, neg = s[:-1] + str(OVERPUNCH_NEG[c]), True
@@ -187,6 +196,9 @@ def encode_elem(it, val, size):
     if it.usage == 'PACKED':
         digs = str(abs(v)).rjust(size * 2 - 1, '0')[-(size * 2 - 1):]
         return bytes.fromhex(digs + ('d' if v < 0 else 'c' if it.signed else 'f'))
+    if it.sign_separate:
+        s, sign = str(abs(v)).rjust(size - 1, '0')[-(size - 1):], '-' if v < 0 else '+'
+        return (sign + s if it.sign_leading else s + sign).encode('latin-1')
     s = str(abs(v)).rjust(size, '0')[-size:]
     if it.signed and v < 0:
         s = s[:-1] + chr(0x70 + int(s[-1]))
