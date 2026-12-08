@@ -8,9 +8,13 @@ import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.data.SeedLoader;
+import com.kestrelbank.core.support.EnqueueManager;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +38,9 @@ class DeleteCustomerProgramTest {
 
     @Autowired
     AccountRepository accounts;
+
+    @Autowired
+    EnqueueManager enqueues;
 
     @AfterEach
     void reseed() {
@@ -74,6 +81,41 @@ class DeleteCustomerProgramTest {
         assertThat(oda.get("PROCTRAN_DESC")).isEqualTo("0000000009ISA     0107202101082021DELETE");
         assertThat((BigDecimal) oda.get("PROCTRAN_AMOUNT")).isEqualByComparingTo("77897.10");
         assertThat(oda.get("PROCTRAN_REF")).isEqualTo("000000000100");
+    }
+
+    @Test
+    void deleteCustomerTakesThePaymentAccountEnqBeforeReadingTheClosingBalance() throws Exception {
+        String lock = "ACCOUNT-987654-00000026";
+        enqueues.acquire(lock);
+        CompletableFuture<TaskOutcome> deletion = new CompletableFuture<>();
+        Thread worker = new Thread(() -> {
+            try {
+                deletion.complete(delete("0000000009"));
+            } catch (Throwable t) {
+                deletion.completeExceptionally(t);
+            }
+        });
+        try {
+            worker.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (worker.getState() != Thread.State.WAITING || Arrays.stream(worker.getStackTrace())
+                    .noneMatch(f -> f.getClassName().equals(EnqueueManager.class.getName())
+                            && f.getMethodName().equals("acquire"))) {
+                assertThat(!deletion.isDone() && System.nanoTime() < deadline)
+                        .as("DELCUS must block on the account ENQ").isTrue();
+                Thread.sleep(10);
+            }
+            jdbc.update("UPDATE ACCOUNT SET ACCOUNT_ACTUAL_BALANCE = ACCOUNT_ACTUAL_BALANCE + 100.00 "
+                    + "WHERE ACCOUNT_SORTCODE = '987654' AND ACCOUNT_NUMBER = '00000026'");
+        } finally {
+            enqueues.release(lock);
+            worker.join(TimeUnit.SECONDS.toMillis(10));
+        }
+
+        assertThat(deletion.get(10, TimeUnit.SECONDS).result().commarea().getString("COMM-DEL-SUCCESS"))
+                .isEqualTo("Y");
+        assertThat(jdbc.queryForObject("SELECT PROCTRAN_AMOUNT FROM PROCTRAN WHERE PROCTRAN_TYPE = 'ODA'",
+                BigDecimal.class)).isEqualByComparingTo("77997.10");
     }
 
     @Test
