@@ -6,17 +6,16 @@ import java.util.Random;
  * COBOL {@code FUNCTION RANDOM} as implemented by the legacy harness:
  * {@code RANDOM(arg)} reseeds with {@code new java.util.Random(seedBase + arg)} and returns
  * {@code nextDouble()}; {@code RANDOM} without argument continues the current sequence
- * (initial generator state 0 if never seeded, i.e. {@code new Random(0x5DEECE66DL)}).
+ * (the runtime seeds the generator with {@code seedBase} at task start).
  */
 public final class CicsRandom {
 
-    private static final long UNSEEDED = 0x5DEECE66DL;
-
     private final long seedBase;
-    private Random generator = new Random(UNSEEDED);
+    private Random generator;
 
     public CicsRandom(long seedBase) {
         this.seedBase = seedBase;
+        this.generator = new Random(seedBase);
     }
 
     public double random(long arg) {
