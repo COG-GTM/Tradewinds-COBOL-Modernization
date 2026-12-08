@@ -24,4 +24,4 @@ gcc -O1 -g -Wall -rdynamic -I/usr/include -o "$B/cbsarun" "$HERE/runtime/cbsastu
     || { echo "runtime build failed"; cat "$B/log/cbsarun.log"; exit 1; }
 printf '%s\n' "${ok[@]}" > "$B/compiled.txt"
 echo "compiled: ${#ok[@]} (${ok[*]})"
-[ ${#bad[@]} -eq 0 ] || { echo "FAILED: ${bad[*]}"; exit 1; }
+[ ${#bad[@]} -eq 0 ] || { rm -f "$B/cbsarun"; echo "FAILED: ${bad[*]}"; exit 1; }

@@ -44,14 +44,15 @@ def fresh_db(path):
     schema = os.path.join(ROOT, 'baseline', 'seed', 'schema-legacy-harness.sql')
     newest = max(os.path.getmtime(seed), os.path.getmtime(schema))
     if not os.path.exists(tmpl) or os.path.getmtime(tmpl) < newest:
-        if os.path.exists(tmpl):
-            os.remove(tmpl)
-        db = sqlite3.connect(tmpl)
+        part = '%s.%d.tmp' % (tmpl, os.getpid())
+        db = sqlite3.connect(part)
         db.executescript(open(schema).read())
         db.executescript(open(seed).read())
         db.commit()
         db.close()
-    shutil.copy(tmpl, path)
+        os.replace(part, tmpl)
+    shutil.copyfile(tmpl, path)
+    os.chmod(path, 0o600)
 
 
 def norm(v):
@@ -64,6 +65,8 @@ def norm(v):
 
 def snapshot(path):
     db = sqlite3.connect(path)
+    # COBOL may store non-UTF-8 (Latin-1) bytes in TEXT columns
+    db.text_factory = lambda b: b.decode('utf-8') if b.isascii() else b.decode('latin-1')
     snap = {}
     for t in TABLES:
         cur = db.execute('SELECT * FROM %s ORDER BY rowid' % t)
@@ -113,7 +116,10 @@ def run_case(case, db=None):
     prog = case['program']
     mode = case.get('mode', 'link')
     env = dict(DEFAULT_ENV)
-    env.update(case.get('env', {}))
+    for k, v in case.get('env', {}).items():
+        if not k.startswith('CBSA_'):
+            raise ValueError('case env may only set CBSA_* variables, not %s' % k)
+        env[k] = str(v)
     work = tempfile.mkdtemp(prefix='cbsa-')
     try:
         dbp = db or os.path.join(work, 'cbsa.db')
@@ -202,7 +208,7 @@ def replay(path, quiet=False):
             print('SKIP (golden fixture) %s' % path)
         return 'fixture', []
     act = run_case(exp)
-    d = []
+    d = ['runtime_stderr: %s' % act['runtime_stderr']] if act.get('runtime_stderr') else []
     for k in COMPARED:
         d += diff(exp.get(k), act.get(k), k)
     if not quiet:
