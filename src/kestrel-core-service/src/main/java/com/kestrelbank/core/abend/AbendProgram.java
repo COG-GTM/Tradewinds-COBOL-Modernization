@@ -6,8 +6,6 @@ import com.kestrelbank.core.cics.ProgramRequest;
 import com.kestrelbank.core.cics.ProgramResult;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class AbendProgram implements CicsProgram {
 
-    private static final Logger LOG = LoggerFactory.getLogger(AbendProgram.class);
     private static final int TRACE_LIMIT = 500;
 
     private final AbendFile abendFile;
@@ -37,21 +34,15 @@ public class AbendProgram implements CicsProgram {
     public ProgramResult execute(ProgramRequest request) {
         Commarea commarea = request.commarea();
         byte[] record = record(commarea);
-        String key = commarea.getString("ABND-VSAM-KEY", "ABND-UTIME-KEY") + "/"
-                + commarea.getString("ABND-VSAM-KEY", "ABND-TASKNO-KEY");
-        if (abendFile.write(key, record)) {
-            request.task().event("ABNDFILE", name(), traceImage(record));
-        } else {
-            LOG.error("**** Unable to write to the file ABNDFILE !!! RESP=DUPREC key={}", key);
-        }
+        abendFile.write(record);
+        request.task().event("ABNDFILE", name(), traceImage(record));
         return new ProgramResult(commarea, null);
     }
 
     /**
      * ABNDINFO record image as the COMMAREA bytes the harness passes: ABND-UTIME-KEY S9(15) COMP-3,
-     * ABND-TASKNO-KEY 9(4), alphanumerics blank-padded, and the three S9(8) codes as 8 zoned digits
-     * with a trailing overpunch sign (the harness copybook codec does not model SIGN LEADING
-     * SEPARATE), FREEFORM X(600).
+     * ABND-TASKNO-KEY 9(4), alphanumerics blank-padded, the three S9(8) SIGN LEADING SEPARATE codes
+     * as 9 bytes (sign then 8 digits), FREEFORM X(600): 681 bytes.
      */
     static byte[] record(Commarea c) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();

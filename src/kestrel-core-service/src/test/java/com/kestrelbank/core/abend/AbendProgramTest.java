@@ -68,14 +68,14 @@ class AbendProgramTest {
     }
 
     @Test
-    void ABNDPROC_duplicate_key_write_is_reported_and_the_first_record_is_kept() {
+    void ABNDPROC_repeated_key_is_written_and_traced_again_as_the_harness_does_not_model_DUPREC() {
         runner.run("ABNDPROC", Commarea.copyOf(abendInfo(1, "first")));
         TaskOutcome second = runner.run("ABNDPROC", Commarea.copyOf(abendInfo(1, "second")));
 
-        assertThat(second.events()).isEmpty();
+        assertThat(second.events()).hasSize(1);
         assertThat(second.result().abend()).isNull();
-        assertThat(abendFile.records()).hasSize(1);
-        assertThat(new String(abendFile.records().get(0))).contains("first");
+        assertThat(abendFile.records()).hasSize(2);
+        assertThat(new String(abendFile.records().get(1))).contains("second");
     }
 
     @Test

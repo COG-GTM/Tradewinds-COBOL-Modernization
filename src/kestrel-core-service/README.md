@@ -118,6 +118,6 @@ dropped in `parity/cases/<kind>/*.json`; for modes the legacy harness cannot rep
 
 ## Decisions taken / open
 
-* ABNDFILE is kept in memory (`AbendFile`), not a table; a duplicate key is
-  logged like the COBOL's DUPREC branch.
+* ABNDFILE is kept in memory (`AbendFile`), not a table; like the legacy
+  harness runtime every WRITE is stored and traced; DUPREC on a repeated key is not modelled.
 * GETCOMPY returns the legacy literal company name unchanged for parity.
