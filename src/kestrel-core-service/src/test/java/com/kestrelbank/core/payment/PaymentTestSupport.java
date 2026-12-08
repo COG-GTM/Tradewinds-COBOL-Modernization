@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -40,6 +41,11 @@ abstract class PaymentTestSupport {
     void reseed() {
         seed.reset();
         procTranRowsBefore = procTrans.findAll().size();
+    }
+
+    @AfterEach
+    void restoreSeed() {
+        seed.reset();
     }
 
     TaskOutcome run(String program, Map<String, Object> commarea) {
