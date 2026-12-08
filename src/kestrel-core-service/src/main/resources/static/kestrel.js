@@ -68,18 +68,25 @@
     });
   }
 
+  let customerLookupSeq = 0;
+  let accountLookupSeq = 0;
+
   async function lookupCustomer(number) {
+    const seq = ++customerLookupSeq;
     showError('customer-error', null);
     $('customer-result').hidden = true;
     try {
       const id = digits(number, 10, 'Customer number');
       const customer = await api('GET', '/customer/' + Number(id));
+      if (seq !== customerLookupSeq) return;
       let accounts = null;
       try {
         accounts = await api('GET', '/account/retrieveByCustomerNumber/' + Number(customer.id));
       } catch (e) {
+        if (seq !== customerLookupSeq) return;
         showError('customer-error', e);
       }
+      if (seq !== customerLookupSeq) return;
       fillDetails($('customer-details'), [
         ['Customer number', customer.id], ['Name', customer.customerName], ['Address', customer.customerAddress],
         ['Date of birth', customer.dateOfBirth], ['Credit score', customer.customerCreditScore],
@@ -104,16 +111,19 @@
       $('customer-no-accounts').hidden = !accounts || accounts.accounts.length > 0;
       $('customer-result').hidden = false;
     } catch (e) {
+      if (seq !== customerLookupSeq) return;
       showError('customer-error', e);
     }
   }
 
   async function viewAccount(number) {
+    const seq = ++accountLookupSeq;
     showError('account-error', null);
     $('account-result').hidden = true;
     try {
       const id = digits(number, 8, 'Account number');
       const a = await api('GET', '/account/' + Number(id));
+      if (seq !== accountLookupSeq) return;
       $('account-heading-number').textContent = a.id;
       setAmount('account-available', a.availableBalance);
       setAmount('account-actual', a.actualBalance);
@@ -128,6 +138,7 @@
       const body = $('account-proctran');
       body.replaceChildren();
       const tx = await api('GET', '/processedTransaction?accountNumber=' + a.id);
+      if (seq !== accountLookupSeq) return;
       const recent = tx.processedTransactions.slice(-10).reverse();
       recent.forEach((t) => {
         const row = document.createElement('tr');
@@ -141,6 +152,7 @@
       });
       $('account-no-proctran').hidden = recent.length > 0;
     } catch (e) {
+      if (seq !== accountLookupSeq) return;
       showError('account-error', e);
     }
   }
