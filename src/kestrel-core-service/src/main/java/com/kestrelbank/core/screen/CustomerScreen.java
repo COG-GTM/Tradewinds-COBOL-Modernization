@@ -61,7 +61,7 @@ public class CustomerScreen extends ScreenProgram {
 
     private void processMap(Terminal t, BmsMap map, StringBuilder dfh) {
         if (!t.receive(map)) {
-            throw t.mapFail("ODCS", "RM010 - RECEIVE MAP FAIL ");
+            throw t.mapFail("RM010 - RECEIVE MAP FAIL ");
         }
         String inqScode = map.get("SORTC");
         boolean updating = dfh.charAt(265) == 'Y';

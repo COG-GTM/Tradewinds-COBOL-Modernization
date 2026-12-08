@@ -56,6 +56,9 @@ public class TerminalCaseExecutor implements ParityCaseExecutor {
                 env.containsKey("CBSA_RANDOM_SEED") ? Long.parseLong(env.get("CBSA_RANDOM_SEED")) : props.randomSeed(),
                 env.containsKey("CBSA_TASKN") ? Long.parseLong(env.get("CBSA_TASKN")) : props.taskNumber());
         Commarea input = Commarea.copyOf(c.commareaIn() == null ? Map.of() : c.commareaIn());
+        if (c.transid() != null) {
+            input.set(c.transid(), "transid");
+        }
         CicsTaskRunner.TaskOutcome outcome = runner.run(c.program(), input, taskEnv);
         List<List<String>> screen = outcome.events().stream().filter(e -> SCREEN_EVENTS.contains(e.get(0))).toList();
         Map<String, Object> out = new LinkedHashMap<>();

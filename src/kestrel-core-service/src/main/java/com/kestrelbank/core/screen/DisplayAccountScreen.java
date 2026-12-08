@@ -34,7 +34,7 @@ public class DisplayAccountScreen extends ScreenProgram {
             t.returnImmediate("OMEN");
         } else if (t.aid == Terminal.PF5 || t.aid == Terminal.ENTER) {
             if (!t.receive(map)) {
-                throw t.mapFail("ODAC", "RM010 - RECEIVE MAP FAIL.");
+                throw t.mapFail("RM010 - RECEIVE MAP FAIL.");
             }
             if (t.aid == Terminal.ENTER) {
                 String accno = map.get("ACCNO");

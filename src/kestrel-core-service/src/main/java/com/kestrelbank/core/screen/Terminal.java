@@ -43,6 +43,8 @@ final class Terminal {
     final char aid;
     /** {@code EIBCALEN}. */
     final int calen;
+    /** {@code EIBTRNID}: the transaction the task was started under (the harness default is CBSA). */
+    final String transid;
     private final String commarea;
     private final Map<?, ?> mapFields;
 
@@ -61,6 +63,7 @@ final class Terminal {
         this.calen = ca.length();
         this.commarea = ca;
         this.mapFields = input.get("map_fields") instanceof Map<?, ?> m ? m : Map.of();
+        this.transid = input.get("transid") == null ? "CBSA" : input.getString("transid");
     }
 
     /** {@code DFHCOMMAREA(from:length)} (1-based), low-values beyond {@code EIBCALEN}. */
@@ -139,7 +142,7 @@ final class Terminal {
      * (ASKTIME ABSTIME key, DD/MM/YYYY date, time strung as HH:MM:MM) and LINKed to ABNDPROC, then
      * ABEND HBNK. {@code failure} is the program's own FREEFORM prefix.
      */
-    CicsAbend mapFail(String tranid, String failure) {
+    CicsAbend mapFail(String failure) {
         String program = task.currentProgram();
         LocalDateTime now = task.clock().localNow();
         Map<String, Object> key = new LinkedHashMap<>();
@@ -148,7 +151,7 @@ final class Terminal {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("ABND-VSAM-KEY", key);
         info.put("ABND-APPLID", "CBSAHARN");
-        info.put("ABND-TRANID", tranid);
+        info.put("ABND-TRANID", transid);
         info.put("ABND-DATE", now.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         info.put("ABND-TIME", now.format(DateTimeFormatter.ofPattern("HH:mm:mm")));
         info.put("ABND-CODE", "HBNK");

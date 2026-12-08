@@ -55,7 +55,7 @@ public class UpdateAccountScreen extends ScreenProgram {
             t.end();
         } else if (t.aid == Terminal.ENTER || t.aid == Terminal.PF5) {
             if (!t.receive(map)) {
-                throw t.mapFail("OUAC", "RM010 - RECEIVE MAP FAIL. ");
+                throw t.mapFail("RM010 - RECEIVE MAP FAIL. ");
             }
             if (t.aid == Terminal.ENTER && !Cobol.numeric(map.get("ACCNO"))) {
                 map.set("MESSAGE", "Please enter an account number.");
