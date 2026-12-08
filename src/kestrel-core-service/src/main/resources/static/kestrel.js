@@ -33,11 +33,11 @@
   }
 
   function amount(value) {
-    const v = String(value || '').replace(/[£,\s]/g, '');
-    if (!/^\d+(\.\d{1,2})?$/.test(v)) {
-      throw new Error('Amount must be a number with up to two decimal places, e.g. 250.00.');
+    const v = String(value || '').replace(/[£\s]/g, '');
+    if (!/^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(v)) {
+      throw new Error('Amount must be a number with up to two decimal places, e.g. 250.00 or 1,250.00.');
     }
-    return Number(v);
+    return Number(v.replace(/,/g, ''));
   }
 
   function cell(row, text, cls) {
@@ -74,7 +74,7 @@
     try {
       const id = digits(number, 10, 'Customer number');
       const customer = await api('GET', '/customer/' + Number(id));
-      let accounts = { accounts: [] };
+      let accounts = null;
       try {
         accounts = await api('GET', '/account/retrieveByCustomerNumber/' + Number(customer.id));
       } catch (e) {
@@ -87,7 +87,7 @@
       ]);
       const body = $('customer-accounts');
       body.replaceChildren();
-      accounts.accounts.forEach((a) => {
+      (accounts ? accounts.accounts : []).forEach((a) => {
         const row = document.createElement('tr');
         cell(row, a.id);
         cell(row, a.accountType);
@@ -101,7 +101,7 @@
         cell(row, '').appendChild(link);
         body.appendChild(row);
       });
-      $('customer-no-accounts').hidden = accounts.accounts.length > 0;
+      $('customer-no-accounts').hidden = !accounts || accounts.accounts.length > 0;
       $('customer-result').hidden = false;
     } catch (e) {
       showError('customer-error', e);
@@ -145,6 +145,9 @@
   }
 
   async function transfer(form) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
     showError('transfer-error', null);
     $('transfer-result').hidden = true;
     try {
@@ -163,10 +166,15 @@
       $('transfer-result').hidden = false;
     } catch (e) {
       showError('transfer-error', e);
+    } finally {
+      submit.disabled = false;
     }
   }
 
   async function post(form) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
     showError('payments-error', null);
     $('payments-result').hidden = true;
     try {
@@ -179,6 +187,8 @@
       $('payments-result').hidden = false;
     } catch (e) {
       showError('payments-error', e);
+    } finally {
+      submit.disabled = false;
     }
   }
 
