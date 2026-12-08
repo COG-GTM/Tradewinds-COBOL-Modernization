@@ -263,6 +263,8 @@ components:
   schemas:
     CustomerRequest:
       type: object
+      description: dateOfBirth is also required when creating a customer (POST); PUT ignores it.
+      required: [sortCode, customerName, customerAddress]
       properties:
         sortCode: {type: string, example: '987654'}
         customerName: {type: string, example: Mr Alan T Turing}
@@ -300,7 +302,10 @@ components:
       properties:
         sortCode: {type: string, example: '987654'}
         customerNumber: {type: string, example: '9'}
-        accountType: {type: string, enum: [ISA, SAVING, CURRENT, LOAN, MORTGAGE]}
+        accountType:
+          type: string
+          description: CREACC (POST) accepts ISA, SAVING, CURRENT, LOAN or MORTGAGE; UPDACC (PUT) accepts any non-blank type.
+          example: SAVING
         interestRate: {type: number}
         overdraft: {type: integer}
         availableBalance: {type: number}
@@ -344,6 +349,7 @@ components:
         id: {type: string}
         availableBalance: {type: number}
         actualBalance: {type: number}
+        interestRate: {type: number}
     TransferRequest:
       type: object
       required: [targetAccount, amount]
