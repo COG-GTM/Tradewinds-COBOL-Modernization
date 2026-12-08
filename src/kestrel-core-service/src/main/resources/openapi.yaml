@@ -347,7 +347,7 @@ components:
           type: string
           enum: [TELLER, PAYMENT]
           default: TELLER
-          description: TELLER = branch counter; PAYMENT = payment interface (overdraft and LOAN/MORTGAGE rules apply)
+          description: TELLER = branch counter; PAYMENT = payment interface (debits may not exceed the available balance, overdraft not counted; LOAN/MORTGAGE rejected)
     Balance:
       type: object
       properties:
