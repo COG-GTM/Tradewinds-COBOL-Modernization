@@ -1,5 +1,7 @@
 package com.kestrelbank.core.screen;
 
+import com.kestrelbank.core.cics.CicsAbend;
+
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -69,8 +71,9 @@ public class CreateCustomerScreen extends ScreenProgram {
             t.sendText("Session Ended");
             t.end();
         } else if (t.aid == Terminal.CLEAR) {
-            t.send(new BmsMap("BNK1CCM", "BNK1CCM"), "ERASE", "MAPONLY", "FREEKB");
-            t.returnTransid("OCCS", wsCommArea);
+            // SEND MAP('BNK1CCM') without MAPSET names no map that exists and has no RESP option: AEI? abend.
+            t.task.event("UNHANDLED_RESP", "BNK1CCS", "SEND", "38", "0");
+            throw new CicsAbend("AEI?", "BNK1CCS");
         } else if (t.aid == Terminal.ENTER) {
             wsCommArea = t.commarea(1, 5);
             if (!t.receive(map)) {
