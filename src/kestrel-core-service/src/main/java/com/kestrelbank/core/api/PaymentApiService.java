@@ -3,8 +3,10 @@ package com.kestrelbank.core.api;
 import static com.kestrelbank.core.api.LegacyFormat.ERROR;
 
 import com.kestrelbank.core.cics.Commarea;
+import com.kestrelbank.core.data.AccountRepository;
 import com.kestrelbank.core.support.SortCode;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +22,25 @@ public class PaymentApiService {
     /** EIBFACILITYTYPE the payment interface passes in COMM-FACILTYPE (DBCRFUN applies payment rules for it). */
     static final int PAYMENT_FACILITY_TYPE = 496;
 
-    private final ProgramGateway programs;
+    static final long MAX_ACCOUNT = 99_999_999L;
 
-    public PaymentApiService(ProgramGateway programs) {
+    private final ProgramGateway programs;
+    private final AccountRepository accounts;
+
+    public PaymentApiService(ProgramGateway programs, AccountRepository accounts) {
         this.programs = programs;
+        this.accounts = accounts;
+    }
+
+    /** COMM-AMT is PIC S9(10)V99: reject amounts that cannot fit before any program converts them. */
+    private static boolean outOfRange(BigDecimal amount) {
+        return amount.scale() > 100 || amount.precision() - amount.scale() > 10;
+    }
+
+    /** Liberty replies with the account's interest rate as {@code BigDecimal.valueOf(double)}. */
+    private Object interestRate(String account) {
+        return accounts.find(SortCode.VALUE, account)
+                .map(a -> (Object) BigDecimal.valueOf(a.interestRate().doubleValue())).orElse(null);
     }
 
     /** {@code origin} is TELLER (default, branch counter) or PAYMENT (payment interface). */
@@ -39,6 +56,12 @@ public class PaymentApiService {
         }
         if (r.origin() != null && !r.origin().equals("TELLER") && !r.origin().equals("PAYMENT")) {
             return ResponseEntity.status(400).body(Map.of(ERROR, "Origin must be TELLER or PAYMENT"));
+        }
+        if (outOfRange(r.amount())) {
+            return ResponseEntity.status(400).body(Map.of(ERROR, "Amount is out of range"));
+        }
+        if (accountNumber < 0 || accountNumber > MAX_ACCOUNT) {
+            return ResponseEntity.status(404).body(Map.of(ERROR, "Account " + accountNumber + " not found"));
         }
         Commarea c = programs.commarea("DBCRFUN");
         c.set(String.format("%08d", accountNumber), "COMM-ACCNO");
@@ -62,6 +85,7 @@ public class PaymentApiService {
         body.put("id", String.format("%08d", accountNumber));
         body.put("availableBalance", out.getNumber("COMM-AV-BAL"));
         body.put("actualBalance", out.getNumber("COMM-ACT-BAL"));
+        body.put("interestRate", interestRate(String.format("%08d", accountNumber)));
         return ResponseEntity.ok(body);
     }
 
@@ -69,12 +93,23 @@ public class PaymentApiService {
         if (r.targetAccount() == null || r.amount() == null) {
             return ResponseEntity.status(400).body(Map.of(ERROR, "Target account and amount are required"));
         }
+        if (outOfRange(r.amount())) {
+            return ResponseEntity.status(400).body(Map.of(ERROR, "Amount is out of range"));
+        }
+        if (accountNumber < 0 || accountNumber > MAX_ACCOUNT) {
+            return ResponseEntity.status(404)
+                    .body(Map.of(ERROR, "Source account number " + accountNumber + " cannot be found."));
+        }
+        if (r.targetAccount() < 0 || r.targetAccount() > MAX_ACCOUNT) {
+            return ResponseEntity.status(404)
+                    .body(Map.of(ERROR, "Target account number " + r.targetAccount() + " cannot be found."));
+        }
         Commarea c = programs.commarea("XFRFUN");
         c.set(accountNumber, "COMM-FACCNO");
         c.set(Integer.parseInt(SortCode.VALUE), "COMM-FSCODE");
         c.set(r.targetAccount(), "COMM-TACCNO");
         c.set(Integer.parseInt(SortCode.VALUE), "COMM-TSCODE");
-        c.set(r.amount(), "COMM-AMT");
+        c.set(r.amount().setScale(2, RoundingMode.HALF_UP), "COMM-AMT");
         Commarea out;
         try {
             out = programs.call("XFRFUN", c);
@@ -104,6 +139,7 @@ public class PaymentApiService {
         body.put("id", String.format("%08d", r.targetAccount()));
         body.put("availableBalance", out.getNumber("COMM-TAVBAL"));
         body.put("actualBalance", out.getNumber("COMM-TACTBAL"));
+        body.put("interestRate", interestRate(String.format("%08d", r.targetAccount())));
         body.put("sourceAccount", source);
         return ResponseEntity.ok(body);
     }

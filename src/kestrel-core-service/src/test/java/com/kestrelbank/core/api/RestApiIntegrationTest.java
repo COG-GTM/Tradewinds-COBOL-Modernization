@@ -228,6 +228,7 @@ class RestApiIntegrationTest {
         assertThat(num(debit.getBody().get("availableBalance"))).isEqualTo(311684.47);
         var credit = call(HttpMethod.PUT, "/account/credit/1", Map.of("amount", 100, "origin", "TELLER"));
         assertThat(num(credit.getBody().get("actualBalance"))).isEqualTo(623475.58);
+        assertThat(num(credit.getBody().get("interestRate"))).isEqualTo(2.1);
         assertError(call(HttpMethod.PUT, "/account/debit/76", Map.of("amount", 600, "origin", "PAYMENT")), 400,
                 "Insufficient funds in account 00000076");
         assertError(call(HttpMethod.PUT, "/account/credit/4", Map.of("amount", 10, "origin", "PAYMENT")), 400,
@@ -245,12 +246,15 @@ class RestApiIntegrationTest {
         assertThat(r.getStatusCode().value()).isEqualTo(200);
         assertThat(r.getBody()).containsEntry("id", "00000002");
         assertThat(num(r.getBody().get("availableBalance"))).isEqualTo(329536.06);
+        assertThat(num(r.getBody().get("interestRate"))).isEqualTo(1.75);
         Map<String, Object> source = (Map<String, Object>) r.getBody().get("sourceAccount");
         assertThat(source).containsEntry("id", "00000001");
         assertThat(num(source.get("availableBalance"))).isEqualTo(623125.58);
-        var tx = call(HttpMethod.GET, "/processedTransaction?accountNumber=00000001", null);
-        assertThat((List<Map<String, Object>>) tx.getBody().get("processedTransactions"))
-                .anySatisfy(t -> assertThat(t).containsEntry("type", "TFR").containsEntry("targetAccount", "00000002"));
+        for (String account : List.of("00000001", "00000002")) {
+            var tx = call(HttpMethod.GET, "/processedTransaction?accountNumber=" + account, null);
+            assertThat((List<Map<String, Object>>) tx.getBody().get("processedTransactions")).as(account)
+                    .anySatisfy(t -> assertThat(t).containsEntry("type", "TFR").containsEntry("targetAccount", "00000002"));
+        }
     }
 
     @Test

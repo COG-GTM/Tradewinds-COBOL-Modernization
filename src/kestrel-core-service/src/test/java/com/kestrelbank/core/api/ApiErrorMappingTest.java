@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.cics.ProgramResult;
+import com.kestrelbank.core.data.AccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -28,6 +29,9 @@ class ApiErrorMappingTest {
 
     @MockBean
     ProgramGateway programs;
+
+    @MockBean
+    AccountRepository accounts;
 
     @Test
     void Unported_program_is_501_errorMessage() throws Exception {
@@ -76,5 +80,20 @@ class ApiErrorMappingTest {
         mvc.perform(put("/customer/1").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"customerName\":\"Mr A B See\",\"customerAddress\":\"1 Road\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage").value("Sort Code is null"));
+    }
+
+    @Test
+    void Out_of_range_amounts_and_overlong_account_numbers_are_rejected_before_any_program_runs() throws Exception {
+        mvc.perform(put("/account/credit/1").contentType(MediaType.APPLICATION_JSON).content("{\"amount\":1e999999}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage").value("Amount is out of range"));
+        mvc.perform(put("/account/transfer/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetAccount\":2,\"amount\":1e-999999}")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorMessage").value("Amount is out of range"));
+        mvc.perform(put("/account/debit/123456789").contentType(MediaType.APPLICATION_JSON).content("{\"amount\":1}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorMessage").value("Account 123456789 not found"));
+        mvc.perform(put("/account/transfer/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"targetAccount\":123456789,\"amount\":1}")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorMessage").value("Target account number 123456789 cannot be found."));
     }
 }

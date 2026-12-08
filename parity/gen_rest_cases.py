@@ -20,6 +20,7 @@ import datetime
 import glob
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -260,7 +261,7 @@ def response(prog, ci, body, out, abend):
                     '4': err(400, 'Payments cannot be made to or from LOAN or MORTGAGE accounts')}.get(
                 out['COMM-FAIL-CODE'], err(500, 'Failed to %s account %d' % ('debit' if debit else 'credit', acc)))
         return 200, {'sortCode': SORTCODE, 'id': '%08d' % acc, 'availableBalance': num(out['COMM-AV-BAL']),
-                     'actualBalance': num(out['COMM-ACT-BAL'])}
+                     'actualBalance': num(out['COMM-ACT-BAL']), 'interestRate': RATES['%08d' % acc]}
     if prog == 'XFRFUN':
         frm, to = ci['COMM-FACCNO'], ci['COMM-TACCNO']
         if abend:
@@ -272,7 +273,7 @@ def response(prog, ci, body, out, abend):
                     '4': err(400, 'Amount to transfer must be positive')}.get(
                 out['COMM-FAIL-CODE'], err(500, 'Failed to transfer from account %d to account %d' % (frm, to)))
         return 200, {'sortCode': SORTCODE, 'id': '%08d' % to, 'availableBalance': num(out['COMM-TAVBAL']),
-                     'actualBalance': num(out['COMM-TACTBAL']),
+                     'actualBalance': num(out['COMM-TACTBAL']), 'interestRate': RATES['%08d' % to],
                      'sourceAccount': {'id': '%08d' % frm, 'availableBalance': num(out['COMM-FAVBAL']),
                                        'actualBalance': num(out['COMM-FACTBAL'])}}
     if prog == 'GETSCODE':
@@ -280,6 +281,12 @@ def response(prog, ci, body, out, abend):
     if prog == 'GETCOMPY':
         return 200, {'companyName': out['GETCompanyOperation']['company-name'].strip()}
     raise ValueError(prog)
+
+
+# Account interest rates from the canonical seed (DBCRFUN and XFRFUN never change them; Liberty echoes the rate).
+RATES = {m.group(1): float(m.group(2)) for m in re.finditer(
+    r"INSERT INTO ACCOUNT \(.*?\) VALUES \('ACCT', '\d+', '\d+', '(\d{8})', '[^']*', ([\d.]+),",
+    open(os.path.join(ROOT, 'baseline', 'seed', 'seed.sql')).read())}
 
 
 def main():

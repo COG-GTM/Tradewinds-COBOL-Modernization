@@ -26,6 +26,7 @@
       "id": "00000002",
       "availableBalance": 329536.06,
       "actualBalance": 329536.06,
+      "interestRate": 1.75,
       "sourceAccount": {
         "id": "00000001",
         "availableBalance": 623125.58,

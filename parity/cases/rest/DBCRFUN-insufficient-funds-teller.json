@@ -25,7 +25,8 @@
       "sortCode": "987654",
       "id": "00000076",
       "availableBalance": -600.0,
-      "actualBalance": -600.0
+      "actualBalance": -600.0,
+      "interestRate": 0.0
     },
     "program_commarea": {
       "COMM-ACCNO": "00000076",
