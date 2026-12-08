@@ -77,7 +77,7 @@ public class CreateCustomerScreen extends ScreenProgram {
         } else if (t.aid == Terminal.ENTER) {
             wsCommArea = t.commarea(1, 5);
             if (!t.receive(map)) {
-                throw t.abend();
+                throw t.mapFail("OCCS", "RM010 - RM010 (2) - RECEIVE MAP FAIL ");
             }
             if (edit(map)) {
                 create(t, map);

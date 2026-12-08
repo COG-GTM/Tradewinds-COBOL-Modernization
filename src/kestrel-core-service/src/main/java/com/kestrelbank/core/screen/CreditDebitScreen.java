@@ -46,7 +46,7 @@ public class CreditDebitScreen extends ScreenProgram {
 
     private void processMap(Terminal t, BmsMap map) {
         if (!t.receive(map)) {
-            throw t.abend();
+            throw t.mapFail("OCRA", "RM010 - RECEIVE MAP FAIL.");
         }
         String accno = Cobol.deedit(map.get("ACCNO"));
         map.set("ACCNO", accno);

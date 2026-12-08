@@ -49,7 +49,7 @@ public class TransferScreen extends ScreenProgram {
 
     private void processMap(Terminal t, BmsMap map) {
         if (!t.receive(map)) {
-            throw t.abend();
+            throw t.mapFail("OTFN", "RM010 - RECEIVE MAP FAIL. ");
         }
         String from = Cobol.deedit(map.get("FACCNO"));
         map.set("FACCNO", from);

@@ -5,6 +5,9 @@ import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.cics.ProgramResult;
 import com.kestrelbank.core.cics.TaskContext;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -131,9 +134,31 @@ final class Terminal {
         record.merge(r.commarea().asMap());
     }
 
-    /** The legacy programs' failed-RESP path: ABEND HBNK in the current program. */
-    CicsAbend abend() {
-        return new CicsAbend("HBNK", task.currentProgram());
+    /**
+     * The legacy RECEIVE MAP failure path (MAPFAIL, EIBRESP 36): ABNDINFO filled as the COBOL does
+     * (ASKTIME ABSTIME key, DD/MM/YYYY date, time strung as HH:MM:MM) and LINKed to ABNDPROC, then
+     * ABEND HBNK. {@code failure} is the program's own FREEFORM prefix.
+     */
+    CicsAbend mapFail(String tranid, String failure) {
+        String program = task.currentProgram();
+        LocalDateTime now = task.clock().localNow();
+        Map<String, Object> key = new LinkedHashMap<>();
+        key.put("ABND-UTIME-KEY", task.clock().now().toEpochMilli() + 2_208_988_800_000L);
+        key.put("ABND-TASKNO-KEY", task.taskNumber() % 10_000);
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("ABND-VSAM-KEY", key);
+        info.put("ABND-APPLID", "CBSAHARN");
+        info.put("ABND-TRANID", tranid);
+        info.put("ABND-DATE", now.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        info.put("ABND-TIME", now.format(DateTimeFormatter.ofPattern("HH:mm:mm")));
+        info.put("ABND-CODE", "HBNK");
+        info.put("ABND-PROGRAM", program);
+        info.put("ABND-RESPCODE", 36);
+        info.put("ABND-RESP2CODE", 0);
+        info.put("ABND-SQLCODE", 0);
+        info.put("ABND-FREEFORM", failure + "EIBRESP=+00000036 RESP2=+00000000");
+        task.link("ABNDPROC", new Commarea(info), 681);
+        return new CicsAbend("HBNK", program);
     }
 
     static String latin1(byte[] b) {

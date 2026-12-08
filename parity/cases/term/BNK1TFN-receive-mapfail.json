@@ -1,0 +1,68 @@
+{
+  "program": "BNK1TFN",
+  "flow": "screen-otfn",
+  "case": "receive-mapfail",
+  "description": "ENTER with no keyed fields: RECEIVE MAP MAPFAIL is recorded through ABNDPROC, then ABEND HBNK",
+  "runtime": "gnucobol-stub",
+  "mode": "term",
+  "env": {
+    "CBSA_FIXED_TIME": "2026-01-15T10:30:00Z",
+    "CBSA_RANDOM_SEED": "42",
+    "CBSA_TASKN": "100"
+  },
+  "commarea_in": {
+    "aid": "ENTER",
+    "commarea": "X",
+    "map_fields": {}
+  },
+  "commarea_out": {
+    "screen": [
+      [
+        "RECEIVE_MAP",
+        "BNK1TF",
+        "BNK1TFM",
+        "0"
+      ]
+    ]
+  },
+  "abend": {
+    "code": "HBNK",
+    "program": "BNK1TFN"
+  },
+  "db_delta": {
+    "CUSTOMER": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "ACCOUNT": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "PROCTRAN": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    },
+    "CONTROL": {
+      "inserted": [],
+      "updated": [],
+      "deleted": []
+    }
+  },
+  "trace": [
+    [
+      "LINK",
+      "ABNDPROC",
+      "681"
+    ],
+    [
+      "ABNDFILE",
+      "ABNDPROC",
+      "\\x009wF\\x18\\x00\\x00\\x0c0100CBSAHARNOTFN15/01/202610:30:30HBNKBNK1TFN +00000036+00000000+00000000RM010 - RECEIVE MAP FAIL. EIBRESP=+00000036 RESP2=+00000000"
+    ]
+  ],
+  "runtime_stderr": null,
+  "transid": "OTFN"
+}

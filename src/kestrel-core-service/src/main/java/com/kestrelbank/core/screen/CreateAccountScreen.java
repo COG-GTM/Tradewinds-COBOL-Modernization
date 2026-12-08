@@ -65,7 +65,7 @@ public class CreateAccountScreen extends ScreenProgram {
             t.end();
         } else if (t.aid == Terminal.ENTER) {
             if (!t.receive(map)) {
-                throw t.abend();
+                throw t.mapFail("OCAC", "RM010 - RECEIVE MAP FAIL  ");
             }
             String message = edit(map);
             if (message != null) {

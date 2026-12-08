@@ -41,7 +41,7 @@ public class AccountListScreen extends ScreenProgram {
             t.end();
         } else if (t.aid == Terminal.ENTER) {
             if (!t.receive(map)) {
-                throw t.abend();
+                throw t.mapFail("OCCA", "RM010 - RECEIVE MAP FAIL.");
             }
             if (!Cobol.numeric(map.get("CUSTNO"))) {
                 map.set("MESSAGE", "Please enter a customer number.");
