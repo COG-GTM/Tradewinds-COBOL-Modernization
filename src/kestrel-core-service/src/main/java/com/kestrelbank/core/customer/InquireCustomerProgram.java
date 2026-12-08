@@ -9,6 +9,7 @@ import com.kestrelbank.core.cics.TaskContext;
 import com.kestrelbank.core.data.Customer;
 import com.kestrelbank.core.data.CustomerRepository;
 import com.kestrelbank.core.support.SortCode;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -45,13 +46,10 @@ public class InquireCustomerProgram implements CicsProgram {
         long required = requested;
         if (requested == RANDOM_CUSTOMER || requested == LAST_CUSTOMER) {
             // READ-CUSTOMER-NCS / GET-LAST-CUSTOMER-VSAM: STARTBR at HIGH-VALUES + READPREV.
+            // With no customers, READPREV lands on the control record (key 000000 9999999999).
             Optional<Customer> last = customers.lastAtOrBelow(SortCode.VALUE, "9999999999");
-            if (last.isEmpty()) {
-                c.set("9", "INQCUST-INQ-FAIL-CD");
-                return new ProgramResult(c, null);
-            }
             c.set("Y", "INQCUST-INQ-SUCCESS");
-            highest = Long.parseLong(last.get().number());
+            highest = last.map(customer -> Long.parseLong(customer.number())).orElse(LAST_CUSTOMER);
             required = highest;
         }
         // COMPUTE RANDOM-CUSTOMER = ((NCS-CUST-NO-VALUE - 1) * FUNCTION RANDOM(EIBTASKN)) + 1. With
@@ -64,7 +62,7 @@ public class InquireCustomerProgram implements CicsProgram {
             if (requested == RANDOM_CUSTOMER) {
                 required = (highest - 1) * (long) random + 1;
             }
-            Optional<Customer> found = customers.find(SortCode.VALUE, "%010d".formatted(required));
+            Optional<Customer> found = customers.find(SortCode.VALUE, String.format(Locale.ROOT, "%010d", required));
             if (found.isPresent()) {
                 copyCustomer(c, found.get());
                 return new ProgramResult(c, null);

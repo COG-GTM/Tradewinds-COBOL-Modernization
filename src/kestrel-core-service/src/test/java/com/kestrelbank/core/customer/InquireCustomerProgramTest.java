@@ -6,6 +6,7 @@ import com.kestrelbank.core.cics.CicsTaskRunner;
 import com.kestrelbank.core.cics.CicsTaskRunner.TaskOutcome;
 import com.kestrelbank.core.cics.Commarea;
 import com.kestrelbank.core.data.SeedLoader;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -89,13 +90,36 @@ class InquireCustomerProgramTest {
     }
 
     @Test
-    void inquireCustomerLastCustomerOnAnEmptyFileFailsWithCode9() {
+    void inquireCustomerLastCustomerOnAnEmptyFileReadsTheControlRecordKeyAndAbendsCvr1() {
         jdbc.update("DELETE FROM CUSTOMER");
 
-        Commarea c = inquire(InquireCustomerProgram.LAST_CUSTOMER);
+        TaskOutcome outcome = runner.run("INQCUST", new Commarea().set("987654", "INQCUST-SCODE")
+                .set(InquireCustomerProgram.LAST_CUSTOMER, "INQCUST-CUSTNO"));
+
+        assertThat(outcome.result().abend().code()).isEqualTo("CVR1");
+    }
+
+    @Test
+    void inquireCustomerRandomCustomerOnAnEmptyFileFailsWithCode1AfterTheRetries() {
+        jdbc.update("DELETE FROM CUSTOMER");
+
+        Commarea c = inquire(InquireCustomerProgram.RANDOM_CUSTOMER);
 
         assertThat(c.getString("INQCUST-INQ-SUCCESS")).isEqualTo("N");
-        assertThat(c.getString("INQCUST-INQ-FAIL-CD")).isEqualTo("9");
+        assertThat(c.getString("INQCUST-INQ-FAIL-CD")).isEqualTo("1");
+    }
+
+    @Test
+    void inquireCustomerFindsCustomersWhateverTheJvmLocale() {
+        Locale saved = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("ar-EG-u-nu-arab"));
+        try {
+            Commarea c = inquire(17);
+
+            assertThat(c.getString("INQCUST-INQ-SUCCESS")).isEqualTo("Y");
+        } finally {
+            Locale.setDefault(saved);
+        }
     }
 
     @Test
