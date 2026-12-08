@@ -76,8 +76,10 @@ public class ProcessedTransactionApiService {
             r.put("customer", desc.substring(0, 10));
         }
         if (List.of("IDC", "ODC", "ICC", "OCC").contains(type) && desc.length() >= 40) {
-            r.put("dateOfBirth", LegacyFormat.LIBERTY_DATE.format(LocalDate.of(Integer.parseInt(desc.substring(36, 40)),
-                    Integer.parseInt(desc.substring(33, 35)), Integer.parseInt(desc.substring(30, 32)))));
+            // Liberty sets the fields on a lenient Calendar, so 00/00/0000 (no birth date) rolls back instead of failing.
+            r.put("dateOfBirth", LegacyFormat.LIBERTY_DATE.format(LocalDate.of(Integer.parseInt(desc.substring(36, 40)), 1, 1)
+                    .plusMonths(Integer.parseInt(desc.substring(33, 35)) - 1L)
+                    .plusDays(Integer.parseInt(desc.substring(30, 32)) - 1L)));
             r.put("customerName", desc.substring(16, 30));
             r.put("customer", desc.substring(6, 16));
         }
