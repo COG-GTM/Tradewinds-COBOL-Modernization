@@ -32,8 +32,9 @@ public class SeedLoader implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Integer customers = jdbc.queryForObject("SELECT COUNT(*) FROM CUSTOMER", Integer.class);
-        if (props.seed().onStartup() && customers != null && customers == 0) {
+        Integer rows = jdbc.queryForObject("SELECT (SELECT COUNT(*) FROM CUSTOMER) + (SELECT COUNT(*) FROM ACCOUNT)"
+                + " + (SELECT COUNT(*) FROM PROCTRAN) + (SELECT COUNT(*) FROM CONTROL)", Integer.class);
+        if (props.seed().onStartup() && rows != null && rows == 0) {
             reset();
         }
     }
