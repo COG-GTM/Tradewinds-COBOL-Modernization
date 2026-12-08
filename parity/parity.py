@@ -152,7 +152,7 @@ def run_java(db, cases):
                             '--spring.main.web-application-type=none', '--spring.main.banner-mode=off',
                             '--spring.flyway.clean-disabled=false', '--logging.level.root=WARN',
                             '--kestrel.parity.cases=' + cin, '--kestrel.parity.out=' + cout],
-                           env=dict(os.environ, SPRING_DATASOURCE_URL=url), capture_output=True, text=True, timeout=1800)
+                           env={**{k: v for k, v in os.environ.items() if k != 'SPRING_APPLICATION_JSON'}, 'SPRING_DATASOURCE_URL': url}, capture_output=True, text=True, timeout=1800)
         if p.returncode != 0 or not os.path.exists(cout):
             return None, 'Java parity runner failed (exit %d): %s' % (p.returncode, (p.stderr + p.stdout).strip()[-1500:])
         return json.load(open(cout)), None
@@ -286,7 +286,7 @@ def render(cases, legacy, results, dbs, sha, totals, by_program):
                         cells.append('<td class="%s">%s</td>' % (r['status'], r['status'].replace('_', '-')))
                         continue
                     jv = jf[db].get(k, MISSING)
-                    bad = bad or jv is MISSING or lv is MISSING or jv != lv
+                    bad = bad or jv is MISSING or lv is MISSING or jv != lv or isinstance(jv, bool) != isinstance(lv, bool)
                     cells.append('<td>%s</td>' % ('(missing)' if jv is MISSING else e(fmt(jv))))
                 if not bad and lv is not MISSING and blank(lv) and k != 'abend':
                     continue
