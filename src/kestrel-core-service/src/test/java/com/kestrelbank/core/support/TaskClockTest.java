@@ -30,7 +30,7 @@ class TaskClockTest {
 
     @Test
     void CURRENT_DATE_stays_at_task_start_when_DELAY_crosses_midnight_while_ASKTIME_moves_on() {
-        TaskClock clock = new TaskClock(Instant.parse("2026-01-15T23:59:58Z"));
+        TaskClock clock = new TaskClock(Instant.parse("2026-01-15T23:59:58.250Z"));
 
         clock.delay(Duration.ofSeconds(3));
 

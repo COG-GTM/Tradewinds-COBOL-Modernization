@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Deterministic task clock: the fixed instant (legacy CBSA_FIXED_TIME / COB_CURRENT_DATE) plus
@@ -30,7 +31,7 @@ public final class TaskClock {
 
     /** COBOL {@code FUNCTION CURRENT-DATE}: pinned to task start (COB_CURRENT_DATE), unaffected by DELAY. */
     public LocalDateTime currentDate() {
-        return LocalDateTime.ofInstant(start, ZoneOffset.UTC);
+        return LocalDateTime.ofInstant(start.truncatedTo(ChronoUnit.SECONDS), ZoneOffset.UTC);
     }
 
     /** {@code ASKTIME}/{@code FORMATTIME} date: includes virtual DELAY time. */
