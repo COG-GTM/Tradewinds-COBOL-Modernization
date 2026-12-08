@@ -143,7 +143,8 @@ public class TransferProgram implements CicsProgram {
 
     /**
      * UPDATE-ACCOUNT-DB2-TO: credit both balances. A missing account sets 2 and is rolled back here
-     * (the caller rolls back again); other read failures abend RUF2, a failed UPDATE abends RUF3.
+     * (the caller rolls back again); other read failures abend RUF2, a failed UPDATE abends RUF3. The
+     * legacy "timeout detected" freeform needs a DB2 timeout reason code (SQLERRD(3)), so here it stays blank.
      */
     private void updateTo(TaskContext task, Commarea c, long number, BigDecimal amount) {
         c.set("N", "COMM-SUCCESS");
@@ -152,7 +153,7 @@ public class TransferProgram implements CicsProgram {
             found = accounts.find(SortCode.VALUE, String.format(Locale.ROOT, "%08d", number));
         } catch (DataAccessException e) {
             c.set("3", "COMM-FAIL-CODE");
-            abend(task, "RUF2", "RUF2", "UAD010-TO(3) - timeout detected " + NO_RESP);
+            abend(task, "RUF2", "RUF2", "");
             return;
         }
         if (found.isEmpty()) {
@@ -164,7 +165,7 @@ public class TransferProgram implements CicsProgram {
         BigDecimal available = PackedMoney.of(a.availableBalance().add(amount));
         BigDecimal actual = PackedMoney.of(a.actualBalance().add(amount));
         if (!rewrite(a, available, actual)) {
-            abend(task, "RUF2", "RUF3", "UAD010-TO(5) - timeout detected " + NO_RESP);
+            abend(task, "RUF2", "RUF3", "");
         }
         c.set(available, "COMM-TAVBAL");
         c.set(actual, "COMM-TACTBAL");
