@@ -114,7 +114,6 @@
     try {
       const id = digits(number, 8, 'Account number');
       const a = await api('GET', '/account/' + Number(id));
-      const tx = await api('GET', '/processedTransaction?accountNumber=' + a.id);
       $('account-heading-number').textContent = a.id;
       setAmount('account-available', a.availableBalance);
       setAmount('account-actual', a.actualBalance);
@@ -125,20 +124,22 @@
       ]);
       $('account-transfer-link').href = '#/transfer/' + a.id;
       $('account-payments-link').href = '#/payments/' + a.id;
+      $('account-result').hidden = false;
       const body = $('account-proctran');
       body.replaceChildren();
+      const tx = await api('GET', '/processedTransaction?accountNumber=' + a.id);
       const recent = tx.processedTransactions.slice(-10).reverse();
       recent.forEach((t) => {
         const row = document.createElement('tr');
         cell(row, t.timestamp);
         cell(row, t.type);
-        cell(row, t.description + (t.targetAccount ? ' → ' + t.targetAccount : ''));
+        const incoming = t.targetAccount === a.id;
+        cell(row, t.description + (t.targetAccount ? (incoming ? ' ← ' + t.accountNumber : ' → ' + t.targetAccount) : ''));
         cell(row, t.reference);
         moneyCell(row, t.amount);
         body.appendChild(row);
       });
       $('account-no-proctran').hidden = recent.length > 0;
-      $('account-result').hidden = false;
     } catch (e) {
       showError('account-error', e);
     }
